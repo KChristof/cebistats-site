@@ -140,18 +140,28 @@ export const services = [
 // GitHub de l'organisation du cabinet, avec données anonymisées.
 export const projects = [
   {
+    id: 'cancer-sein',
     domain: 'Oncologie',
-    title: 'Survie des patientes atteintes du cancer du sein',
+    title: 'Survie à 5 ans des patientes atteintes d’un cancer du sein',
     year: '2024',
     summary: 'Analyse de survie des patientes suivies pour un cancer du sein.',
     methods: ['Kaplan-Meier', 'Modèle de Cox', 'R'],
   },
   {
+    id: 'cancer-col',
     domain: 'Oncologie',
-    title: 'Survie des patientes atteintes du cancer du col de l’utérus',
+    title: 'Survie à 5 ans des patientes atteintes d’un cancer du col de l’utérus',
     year: '2025',
     summary: 'Analyse de survie et facteurs pronostiques du cancer du col de l’utérus.',
     methods: ['Kaplan-Meier', 'Modèle de Cox', 'R'],
+  },
+  {
+    id: 'reanimation',
+    domain: 'Réanimation',
+    title: 'Facteurs pronostiques des patients admis en réanimation dans un pôle de gynécologie, d’obstétrique et de pédiatrie',
+    year: '2026',
+    summary: 'Identification des facteurs associés à l’évolution des patients admis en réanimation.',
+    methods: ['Analyses descriptives', 'Tests comparatifs', 'Régression logistique', 'R'],
   },
   {
     domain: 'Pédiatrie',

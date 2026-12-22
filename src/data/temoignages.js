@@ -7,14 +7,14 @@ export const temoignages = [
     signature: 'Dr A.',
     travail: 'Survie à 5 ans, cancer du sein',
     annee: '2024',
-    accord: false,
+    accord: true,
   },
   {
     extrait: 'Merci pour [votre] professionnalisme et votre gentillesse.',
     signature: 'Dr Y.',
     travail: 'Thèse, survie à 5 ans, cancer du col de l’utérus',
     annee: '2026',
-    accord: false,
+    accord: true,
   },
 ];
 

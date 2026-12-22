@@ -1,7 +1,7 @@
 ---
 // Page ciblée sur la recherche « analyse statistique Abidjan ». Aucune autre page ne reprend son title ni son H1.
 import Base from '../layouts/Base.astro';
-import { contact, whatsapp } from '../data/site.js';
+import { contact, whatsapp, projects } from '../data/site.js';
 
 const waDevis = whatsapp('Bonjour CEBI Stats, je voudrais un devis pour une analyse statistique. Mon sujet : … Ma date limite : …');
 
@@ -31,12 +31,11 @@ const etapes = [
   { t: 'Analyse.', p: 'Chaque méthode est choisie selon vos objectifs et vos variables, puis validée avec vous.' },
   { t: 'Restitution.', p: 'Nous vous expliquons les résultats pour que vous puissiez les défendre.' },
 ];
-// Méthodes reprises de /realisations quand l'étude y figure ; la troisième n'y est pas encore.
-const etudes = [
-  { t: 'Survie à 5 ans des patientes atteintes d’un cancer du sein.', m: 'Kaplan-Meier, modèle de Cox' },
-  { t: 'Survie à 5 ans des patientes atteintes d’un cancer du col de l’utérus.', m: 'Kaplan-Meier, modèle de Cox' },
-  { t: 'Facteurs pronostiques des patients admis en réanimation dans un pôle de gynécologie, d’obstétrique et de pédiatrie.' },
-];
+// Études reprises de /realisations (même titre et mêmes méthodes, sans établissement ni nom)
+const etudes = ["cancer-sein", "cancer-col", "reanimation"]
+  .map((id) => projects.find((p) => p.id === id))
+  .filter(Boolean)
+  .map((p) => ({ t: p.title + ".", m: p.methods.filter((m) => m !== "R").join(", ") }));
 const faq = [
   {
     q: 'Combien coûte une analyse statistique à Abidjan ?',
