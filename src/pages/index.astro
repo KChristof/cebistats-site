@@ -4,7 +4,16 @@ import Base from '../layouts/Base.astro';
 import HeroBench from '../components/HeroBench.astro';
 import Pipeline from '../components/Pipeline.astro';
 import DemoDashboard from '../components/DemoDashboard.astro';
+import TarifsTable from '../components/TarifsTable.astro';
+import Temoignages from '../components/Temoignages.astro';
 import { services, projects, steps, faq, tools, contact, whatsapp } from '../data/site.js';
+
+const attentes = [
+  { t: 'Un délai annoncé avant de commencer', p: 'Pour une thèse dont la base est déjà saisie, comptez environ 3 à 5 jours ouvrés. Le délai exact est inscrit dans le devis.' },
+  { t: 'Un suivi jusqu’à la soutenance', p: 'Pour les thèses, les corrections statistiques sur le travail que nous avons réalisé sont incluses jusqu’à la soutenance.' },
+  { t: 'Des méthodes adaptées aux données de santé', p: 'Tests comparatifs, régressions, Kaplan-Meier, modèle de Cox : chaque choix est justifié et expliqué en langage clair.' },
+  { t: 'Vous restez l’auteur', p: 'Nous analysons vos données et nous vous aidons à comprendre les résultats. Pour la discussion, nous vous aidons à interpréter et à structurer ; la rédaction reste la vôtre.' },
+];
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const fmtDate = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -16,7 +25,7 @@ const faqLd = {
 };
 ---
 <Base
-  title="CEBI Stats | Biostatistique, données et tableaux de bord en santé, Abidjan"
+  title="Cabinet de biostatistique à Abidjan | CEBI Stats"
   description="Cabinet de biostatistique et d’informatique à Abidjan : analyse statistique de thèses et d’articles en santé, collecte KoboToolbox/ODK, tableaux de bord interactifs, formations R, Stata, SPSS, conception de sites internet."
   jsonLd={faqLd}
 >
@@ -27,15 +36,14 @@ const faqLd = {
         <p class="hero__place">Cabinet d’études · Abidjan</p>
         <h1>Des chiffres justes pour décider en santé.</h1>
         <p class="hero__lead">
-          Analyse statistique de thèses et d’articles, collecte de données sur le terrain,
-          tableaux de bord de suivi. Nous prenons vos données là où elles sont et nous vous rendons
-          des résultats que vous pouvez défendre.
+          Analyse statistique de thèses, de mémoires et d’articles, collecte de données et tableaux de bord.
+          Nous choisissons la méthode avec vous, nous l’expliquons, et vous recevez des résultats que vous pouvez défendre.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact">Demander un devis</a>
           <a class="btn btn--line" href="/realisations">Voir les études menées</a>
         </div>
-        <p class="hero__note">Premier échange gratuit · tarifs étudiants · données confidentielles</p>
+        <p class="hero__note">Premier échange gratuit · Prix affichés · Données confidentielles</p>
       </div>
       <div class="hero__bench">
         <HeroBench />
@@ -53,6 +61,23 @@ const faqLd = {
       ))}
     </div>
   </div>
+
+  <!-- Engagements -->
+  <section class="section section--white att" aria-labelledby="att-titre">
+    <div class="wrap">
+      <h2 id="att-titre">Ce que vous pouvez attendre de nous</h2>
+      <ol class="att__list">
+        {attentes.map((a, i) => (
+          <li>
+            <span class="att__n" aria-hidden="true">{i + 1}</span>
+            <h3>{a.t}</h3>
+            <p>{a.p}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="att__more"><a class="more" href="/analyse-statistique-abidjan">Analyse statistique à Abidjan →</a></p>
+    </div>
+  </section>
 
   <!-- Services -->
   <section class="section svc" id="services">
@@ -189,15 +214,31 @@ const faqLd = {
     </div>
   </section>
 
+  <Temoignages />
+
+  <!-- Aperçu des tarifs -->
+  <section class="section section--white prix" aria-labelledby="prix-titre">
+    <div class="wrap">
+      <div class="work__head">
+        <h2 id="prix-titre">Des prix clairs dès le départ</h2>
+        <a class="more" href="/tarifs">Toutes les prestations →</a>
+      </div>
+      <TarifsTable limit={6} />
+      <div class="btn-row prix__cta">
+        <a class="btn btn--primary" href="/tarifs">Voir les tarifs</a>
+      </div>
+    </div>
+  </section>
+
   <!-- FAQ -->
-  <section class="section section--white" id="faq">
+  <section class="section" id="faq">
     <div class="wrap faq-grid">
       <div>
         <h2>Questions fréquentes</h2>
         <p class="lead">Une autre question&nbsp;? Écrivez à <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
       </div>
       <div class="faq">
-        {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+        {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}{f.link && <> <a href={f.link.href}>{f.link.label}</a></>}</p></details>))}
       </div>
     </div>
   </section>
@@ -247,6 +288,7 @@ const faqLd = {
   .ticker { background: var(--navy); color: #cfe0ec; overflow: hidden; padding: 16px 0; }
   .ticker__track { display: flex; width: max-content; animation: scroll 70s linear infinite; }
   .ticker:hover .ticker__track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
   .ticker ul { display: flex; list-style: none; margin: 0; padding: 0; }
   .ticker li { white-space: nowrap; padding: 0 28px; font-weight: 500; position: relative; }
   .ticker li::after { content: ''; position: absolute; right: -3px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); transform: translateY(-50%); }
@@ -295,6 +337,19 @@ const faqLd = {
   .work__m { font-size: .9rem; color: var(--muted); }
   .work__y { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 
+  /* Engagements */
+  .att h2 { max-width: 20ch; }
+  .att__list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .att__list li { border-top: 1px solid var(--ink); padding-top: 20px; }
+  .att__n { display: block; font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: 2rem; line-height: 1; color: var(--teal); margin-bottom: 14px; }
+  .att__list h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .att__list p { margin: 0; color: var(--muted); font-size: .97rem; }
+  .att__more { margin: 32px 0 0; }
+
+  /* Aperçu des tarifs */
+  .prix__cta { margin-top: 28px; }
+  :global(.tm) + .prix { padding-top: 0; }
+
   /* Démarche */
   .how { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
   .how__intro { position: sticky; top: 110px; }
@@ -327,6 +382,7 @@ const faqLd = {
   .faq-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
 
   @media (max-width: 1000px) {
+    .att__list { grid-template-columns: 1fr 1fr; }
     .hero__grid, .svc__grid, .how, .read, .faq-grid { grid-template-columns: 1fr; }
     .svc__head, .dashsec__head { grid-template-columns: 1fr; gap: 12px; }
     .svc__panels, .how__intro { position: static; }
@@ -338,6 +394,7 @@ const faqLd = {
     .vt__in .btn { justify-self: start; }
   }
   @media (max-width: 560px) {
+    .att__list { grid-template-columns: 1fr; }
     .svc__list button { grid-template-columns: 1fr; gap: 2px; }
     .btn-row .btn { flex: 1 1 100%; }
   }

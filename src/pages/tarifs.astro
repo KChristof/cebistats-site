@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TarifsTable from '../components/TarifsTable.astro';
+
+const facteurs = [
+  'la taille et l’état de la base ;',
+  'le nombre d’objectifs et de variables ;',
+  'les méthodes nécessaires, par exemple une analyse de survie ;',
+  'un délai très court.',
+];
+---
+<Base
+  title="Tarifs : analyse statistique, protocole, formation"
+  description="Prix de départ de CEBI Stats : analyse de mémoire dès 75 000 FCFA, analyse de thèse dès 100 000 FCFA, protocole, nettoyage de base, formations R, Stata, SPSS. Devis avant tout travail."
+>
+  <PageHead kicker="Prix affichés" title="Tarifs">
+    Ces montants sont des prix de départ. Le devis définitif dépend de votre base, de vos objectifs et de votre échéance. Il est validé avec vous avant tout travail.
+  </PageHead>
+
+  <section class="wrap tarifs">
+    <TarifsTable caption="Tarifs de CEBI Stats : prestation, ce qui est compris, prix de départ" />
+
+    <div class="tarifs__cols">
+      <div class="box">
+        <h2>Ce qui fait varier le prix</h2>
+        <ul>{facteurs.map((f) => <li>{f}</li>)}</ul>
+      </div>
+      <div class="box box--teal">
+        <h2>Vous êtes étudiant&nbsp;?</h2>
+        <p>Nos prix de départ tiennent déjà compte de votre budget. Indiquez votre date de dépôt ou de soutenance dans votre demande.</p>
+      </div>
+    </div>
+
+    <div class="btn-row tarifs__cta">
+      <a class="btn btn--primary" href="/contact">Demander un devis</a>
+      <a class="more" href="/analyse-statistique-abidjan">Analyse statistique à Abidjan →</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tarifs { padding-bottom: 96px; }
+  .tarifs__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+  .box { padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .box--teal { background: var(--teal-50); border-color: transparent; }
+  .box h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .box ul { margin: 0; padding-left: 1.2em; }
+  .box li { margin-bottom: 6px; }
+  .box p { margin: 0; }
+  .tarifs__cta { margin-top: 36px; align-items: center; gap: 24px; }
+  @media (max-width: 760px) { .tarifs__cols { grid-template-columns: 1fr; } }
+</style>

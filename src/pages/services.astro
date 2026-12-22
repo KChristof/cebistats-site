@@ -37,6 +37,8 @@ import { services, whatsapp } from '../data/site.js';
           <div class="btn-row">
             <a class="btn btn--line" href={`/contact?type=${s.id}`}>Devis pour ce service</a>
             {s.id === 'tableaux-de-bord' && <a class="more" href="/tableaux-de-bord">Voir la démonstration →</a>}
+            {s.id === 'biostatistique' && <a class="more" href="/analyse-statistique-abidjan">Analyse statistique à Abidjan →</a>}
+            {s.id === 'biostatistique' && <a class="more" href="/tarifs">Voir les tarifs →</a>}
           </div>
         </section>
       ))}

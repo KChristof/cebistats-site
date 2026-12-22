@@ -14,6 +14,7 @@ export const whatsapp = (text = 'Bonjour CEBI Stats, je voudrais des information
 
 export const nav = [
   { href: '/services', label: 'Services' },
+  { href: '/tarifs', label: 'Tarifs' },
   { href: '/tableaux-de-bord', label: 'Tableaux de bord' },
   { href: '/realisations', label: 'Réalisations' },
   { href: '/outils', label: 'Outils' },
@@ -42,7 +43,8 @@ export const services = [
       'Rapport d’analyse interprété',
       'Section « Résultats » prête à intégrer',
       'Tableaux et figures aux normes de publication',
-      'Scripts R, Stata ou SPSS sur demande',
+      'Base de données nettoyée, corrections tracées',
+      'En option, sur devis : scripts R, SPSS ou Stata',
     ],
     audience: 'Thèses de médecine, pharmacie et odontostomatologie, mémoires, articles scientifiques.',
   },
@@ -138,18 +140,28 @@ export const services = [
 // GitHub de l'organisation du cabinet, avec données anonymisées.
 export const projects = [
   {
+    id: 'cancer-sein',
     domain: 'Oncologie',
-    title: 'Survie des patientes atteintes du cancer du sein',
+    title: 'Survie à 5 ans des patientes atteintes d’un cancer du sein',
     year: '2024',
     summary: 'Analyse de survie des patientes suivies pour un cancer du sein.',
     methods: ['Kaplan-Meier', 'Modèle de Cox', 'R'],
   },
   {
+    id: 'cancer-col',
     domain: 'Oncologie',
-    title: 'Survie des patientes atteintes du cancer du col de l’utérus',
+    title: 'Survie à 5 ans des patientes atteintes d’un cancer du col de l’utérus',
     year: '2025',
     summary: 'Analyse de survie et facteurs pronostiques du cancer du col de l’utérus.',
     methods: ['Kaplan-Meier', 'Modèle de Cox', 'R'],
+  },
+  {
+    id: 'reanimation',
+    domain: 'Réanimation',
+    title: 'Facteurs pronostiques des patients admis en réanimation dans un pôle de gynécologie, d’obstétrique et de pédiatrie',
+    year: '2026',
+    summary: 'Identification des facteurs associés à l’évolution des patients admis en réanimation.',
+    methods: ['Analyses descriptives', 'Tests comparatifs', 'Régression logistique', 'R'],
   },
   {
     domain: 'Pédiatrie',
@@ -227,7 +239,8 @@ export const faq = [
   },
   {
     q: 'Combien coûte une prestation ?',
-    a: 'Chaque projet fait l’objet d’un devis personnalisé, selon l’étendue de l’accompagnement et la complexité méthodologique. Les étudiants bénéficient de tarifs adaptés. Le devis est envoyé rapidement après l’évaluation du projet.',
+    a: 'Nos prix de départ sont indiqués sur la page Tarifs. Le montant définitif dépend de la taille de votre base, des analyses nécessaires et de votre échéance. Vous recevez un devis avant tout engagement.',
+    link: { href: '/tarifs', label: 'Voir les tarifs' },
   },
   {
     q: 'Quels sont les délais ?',
@@ -241,4 +254,23 @@ export const faq = [
     q: 'Travaillez-vous à distance ?',
     a: 'Oui. Le cabinet est basé à Abidjan et accompagne des clients dans toute la Côte d’Ivoire et à l’étranger, par WhatsApp, e-mail et visioconférence.',
   },
+];
+
+// Tarifs : prix de départ fournis par le cabinet. Les six premières lignes sont reprises sur l'accueil.
+export const tarifs = [
+  { p: 'Analyse de mémoire (licence, master)', c: 'Plan d’analyse validé avec vous, tableaux et figures, résultats expliqués', prix: 'À partir de 75 000 FCFA' },
+  { p: 'Analyse de thèse', c: 'Plan d’analyse validé avec vous, tableaux et figures, résultats expliqués, corrections statistiques sur notre travail jusqu’à la soutenance', prix: 'À partir de 100 000 FCFA' },
+  { p: 'Aide à la discussion des résultats', c: 'Interprétation de vos résultats, comparaison avec la littérature, plan commenté, relecture de votre texte', prix: 'À partir de 50 000 FCFA' },
+  { p: 'Protocole de recherche', c: 'Type d’étude, taille d’échantillon justifiée, plan d’analyse', prix: 'À partir de 30 000 FCFA' },
+  { p: 'Nettoyage de base de données', c: 'Contrôle des doublons et des incohérences, base propre, journal des corrections', prix: 'À partir de 50 000 FCFA' },
+  { p: 'Formation individuelle (R, Stata, SPSS, Epi Info, KoboToolbox, Excel)', c: 'Exercices pratiques, supports de cours', prix: 'À partir de 75 000 FCFA par personne' },
+  { p: 'Formation en groupe', c: 'Programme adapté à votre équipe', prix: 'Sur devis' },
+  { p: 'Option : scripts d’analyse (R, SPSS ou Stata)', c: 'Fichiers de code utilisés pour votre analyse', prix: 'Sur devis' },
+  { p: 'Tableaux de bord, collecte terrain, sites internet', c: 'Périmètre défini ensemble', prix: 'Sur devis' },
+];
+
+// Liens légaux du pied de page
+export const legal = [
+  { href: '/mentions-legales', label: 'Mentions légales' },
+  { href: '/confidentialite', label: 'Confidentialité' },
 ];
