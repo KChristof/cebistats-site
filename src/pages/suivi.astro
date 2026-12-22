@@ -1,0 +1,221 @@
+---
+// MAQUETTE de la page client. La version réelle vérifiera la référence et le code
+// côté serveur ; ici, tout se passe dans le navigateur avec des projets fictifs.
+import Base from '../layouts/Base.astro';
+import { CODE_DEMO } from '../lib/suivi/demo.js';
+---
+<Base
+  title="Suivre mon projet"
+  description="Suivez l’avancement de votre projet CEBI Stats avec votre référence et votre code d’accès."
+  noindex
+>
+  <div class="wrap sv">
+    <aside class="maquette" aria-label="Informations sur la maquette">
+      <strong>Maquette, données fictives.</strong>
+      Pour essayer : référence <code>CEBI-2026-001</code>, code <code>{CODE_DEMO}</code>.
+      Les changements faits dans <a href="/suivi-admin-maquette">l’administration (maquette)</a> apparaissent ici en 60 secondes au plus.
+    </aside>
+
+    <!-- Connexion -->
+    <section id="acces" class="acces" aria-labelledby="acces-titre">
+      <h1 id="acces-titre">Suivre mon projet</h1>
+      <p class="lead">Saisissez la référence et le code d’accès reçus par WhatsApp ou par e-mail.</p>
+      <form id="form-acces" class="acces__form" novalidate>
+        <div class="field">
+          <label for="ref">Référence</label>
+          <input id="ref" name="ref" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CEBI-2026-001" required />
+        </div>
+        <div class="field">
+          <label for="code">Code d’accès</label>
+          <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="14" required />
+          <small>10 caractères, lettres et chiffres.</small>
+        </div>
+        <p class="err" id="acces-err" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Voir l’avancement</button>
+      </form>
+      <p class="acces__aide">Code perdu&nbsp;? Écrivez-nous sur <a href="https://wa.me/2250152714898" target="_blank" rel="noopener">WhatsApp</a> ou à <a href="mailto:contact@cebistats.com">contact@cebistats.com</a> : nous vous en enverrons un nouveau.</p>
+    </section>
+
+    <!-- Projet -->
+    <section id="projet" class="projet" aria-labelledby="p-etape" hidden>
+      <div class="projet__top">
+        <p class="projet__ref"><span data-f="ref"></span> · <span data-f="prestation"></span></p>
+        <button class="btn btn--line btn--sm" type="button" id="quitter">Quitter</button>
+      </div>
+
+      <h1 id="p-etape" data-f="phrase" tabindex="-1"></h1>
+      <p class="projet__livraison">Livraison prévue : <strong data-f="livraison"></strong></p>
+
+      <div class="attente" id="attente" role="note" hidden>
+        <p><strong>En attente de votre part&nbsp;:</strong> <span data-f="attente"></span></p>
+      </div>
+
+      <h2 class="h3">Les étapes</h2>
+      <ol class="frise" id="frise"></ol>
+
+      <h2 class="h3">Nos derniers messages</h2>
+      <ul class="msgs" id="msgs"></ul>
+
+      <div class="projet__wa">
+        <a class="btn btn--wa" id="wa" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+      </div>
+      <p class="projet__maj" aria-live="polite">Dernière mise à jour le <span data-f="maj"></span>. La page s’actualise seule toutes les 60 secondes.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { lire } from '../lib/suivi/demo.js';
+  import { etapesVisibles, phraseEtape } from '../lib/suivi/etapes.js';
+  import { normaliserReference, normaliserCode, ESSAIS_MAX, ATTENTE_MS, MESSAGE_ERREUR } from '../lib/suivi/codes.js';
+  import { lienWhatsappClient } from '../lib/suivi/messages.js';
+
+  const SESSION = 'cebi-suivi-session';
+  const ESSAIS = 'cebi-suivi-essais';
+  const DUREE_SESSION = 30 * 60 * 1000;
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const acces = $('acces'), projet = $('projet'), err = $('acces-err');
+  const form = $('form-acces') as HTMLFormElement;
+
+  const dateLongue = (iso: string) => new Date(iso.length === 10 ? iso + 'T00:00:00' : iso)
+    .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateCourte = (iso: string) => new Date(iso.length === 10 ? iso + 'T00:00:00' : iso)
+    .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const heure = (d: Date) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+  const lireJSON = (store: Storage, k: string) => { try { return JSON.parse(store.getItem(k) || 'null'); } catch { return null; } };
+  const ecrireJSON = (store: Storage, k: string, v: unknown) => { try { store.setItem(k, JSON.stringify(v)); } catch {} };
+
+  // --- Connexion (maquette : contrôle local ; en vrai : côté serveur, code haché) ---
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const essais = lireJSON(localStorage, ESSAIS) || { n: 0, jusqua: 0 };
+    if (essais.jusqua > Date.now()) {
+      const min = Math.ceil((essais.jusqua - Date.now()) / 60000);
+      montrerErreur(`Trop d’essais. Réessayez dans ${min} minute${min > 1 ? 's' : ''}.`);
+      return;
+    }
+    const ref = normaliserReference((form.elements.namedItem('ref') as HTMLInputElement).value);
+    const code = normaliserCode((form.elements.namedItem('code') as HTMLInputElement).value);
+    const p = lire().find((x: any) => x.ref === ref && !x.archive);
+    if (!p || p.codeDemo !== code) {
+      essais.n += 1;
+      if (essais.n >= ESSAIS_MAX) { essais.n = 0; essais.jusqua = Date.now() + ATTENTE_MS; }
+      ecrireJSON(localStorage, ESSAIS, essais);
+      montrerErreur(essais.jusqua > Date.now() ? 'Trop d’essais. Réessayez dans 15 minutes.' : MESSAGE_ERREUR);
+      return;
+    }
+    ecrireJSON(localStorage, ESSAIS, { n: 0, jusqua: 0 });
+    ecrireJSON(sessionStorage, SESSION, { ref, code, exp: Date.now() + DUREE_SESSION });
+    form.reset();
+    afficher(true);
+  });
+
+  function montrerErreur(t: string) { err.textContent = t; err.hidden = false; (form.elements.namedItem('ref') as HTMLInputElement).focus(); }
+
+  $('quitter').addEventListener('click', () => {
+    sessionStorage.removeItem(SESSION);
+    projet.hidden = true; acces.hidden = false; err.hidden = true;
+    (form.elements.namedItem('ref') as HTMLInputElement).focus();
+  });
+
+  // --- Affichage du projet ---
+  function sessionValide() {
+    const s = lireJSON(sessionStorage, SESSION);
+    if (!s || s.exp < Date.now()) { sessionStorage.removeItem(SESSION); return null; }
+    return s;
+  }
+
+  function afficher(focus = false) {
+    const s = sessionValide();
+    if (!s) { projet.hidden = true; acces.hidden = false; return; }
+    // Le code est revérifié à chaque lecture : un nouveau code annule l'ancien
+    const p = lire().find((x: any) => x.ref === s.ref && x.codeDemo === s.code && !x.archive);
+    if (!p) { sessionStorage.removeItem(SESSION); projet.hidden = true; acces.hidden = false; montrerErreur(MESSAGE_ERREUR); return; }
+
+    const set = (f: string, v: string) => { projet.querySelectorAll(`[data-f="${f}"]`).forEach((el) => { el.textContent = v; }); };
+    set('ref', p.ref);
+    set('prestation', p.prestation);
+    set('phrase', phraseEtape(p));
+    set('livraison', dateLongue(p.livraison));
+    $('attente').hidden = !p.attente;
+    set('attente', p.attente || '');
+
+    const frise = $('frise');
+    frise.replaceChildren(...etapesVisibles(p).map((e: any) => {
+      const li = document.createElement('li');
+      li.className = e.statut;
+      if (e.statut === 'en-cours') li.setAttribute('aria-current', 'step');
+      const n = document.createElement('span'); n.className = 'frise__n'; n.textContent = String(e.numero); n.setAttribute('aria-hidden', 'true');
+      const t = document.createElement('span'); t.className = 'frise__t'; t.textContent = e.libelle;
+      const d = document.createElement('span'); d.className = 'frise__d';
+      d.textContent = e.statut === 'faite' ? `terminée le ${dateCourte(e.date)}` : e.statut === 'en-cours' ? (e.date ? `en cours depuis le ${dateCourte(e.date)}` : 'en cours') : 'à venir';
+      const txt = document.createElement('span'); txt.append(t, d);
+      li.append(n, txt);
+      return li;
+    }));
+
+    const msgs = $('msgs');
+    const liste = [...(p.messages || [])].sort((a: any, b: any) => b.date.localeCompare(a.date)).slice(0, 5);
+    msgs.replaceChildren(...(liste.length ? liste.map((m: any) => {
+      const li = document.createElement('li');
+      const d = document.createElement('time'); d.dateTime = m.date; d.textContent = dateCourte(m.date);
+      const t = document.createElement('p'); t.textContent = m.texte;
+      li.append(d, t); return li;
+    }) : [Object.assign(document.createElement('li'), { textContent: 'Aucun message pour le moment.' })]));
+
+    ($('wa') as HTMLAnchorElement).href = lienWhatsappClient(p.ref);
+    const now = new Date();
+    set('maj', `${now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} à ${heure(now)}`);
+
+    acces.hidden = true; projet.hidden = false;
+    if (focus) $('p-etape').focus();
+  }
+
+  afficher();
+  // Actualisation automatique toutes les 60 secondes
+  window.setInterval(() => { if (!projet.hidden || sessionValide()) afficher(); }, 60_000);
+</script>
+
+<style is:global>
+  /* Styles globaux limités à cette page : le contenu est créé par JavaScript (hors portée des styles scopés d’Astro) */
+  .sv { padding-top: clamp(24px, 4vw, 48px); padding-bottom: 96px; max-width: 760px; }
+  .sv .maquette { padding: 14px 18px; border-radius: var(--radius); background: #fff4c7; color: #5c4300; font-size: .92rem; margin-bottom: 32px; }
+  .sv .maquette code { font-family: ui-monospace, Consolas, monospace; background: rgba(255,255,255,.6); padding: 1px 5px; border-radius: 3px; }
+  .sv .maquette a { color: #5c4300; }
+  .sv .acces h1 { font-size: clamp(2rem, 5vw, 3rem); }
+  .sv .acces__form { display: grid; gap: 18px; max-width: 420px; margin-top: 24px; }
+  .sv .acces__form input { text-transform: uppercase; letter-spacing: .04em; font-family: ui-monospace, Consolas, monospace; }
+  .sv .acces__form input::placeholder { text-transform: none; letter-spacing: 0; }
+  .sv .acces__form .btn { justify-self: start; }
+  .sv .acces__aide { margin-top: 28px; font-size: .92rem; color: var(--muted); }
+  .sv .err { margin: 0; color: #b42318; font-weight: 600; }
+  .sv .projet__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .sv .projet__ref { margin: 0; font-weight: 600; color: var(--teal-700); }
+  .sv .btn--sm { padding: 9px 16px; font-size: .9rem; }
+  .sv .projet h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 16px 0 8px; }
+  .sv .projet h1:focus { outline: none; }
+  .sv .projet__livraison { color: var(--muted); }
+  .sv .projet__livraison strong { color: var(--ink); }
+  .sv .attente { margin: 24px 0; padding: 18px 20px; border-left: 4px solid #d9822b; background: #fdf1e4; border-radius: 0 var(--radius) var(--radius) 0; }
+  .sv .attente p { margin: 0; color: var(--ink); }
+  .sv .h3 { font-size: 1.2rem; margin: 36px 0 14px; }
+  .sv .frise { list-style: none; padding: 0; margin: 0; }
+  .sv .frise li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 0 0 18px; position: relative; }
+  .sv .frise li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 34px; bottom: 2px; width: 2px; background: var(--line); }
+  .sv .frise li.faite:not(:last-child)::before { background: var(--teal); }
+  .sv .frise__n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; border: 2px solid var(--line); color: var(--muted); background: var(--surface); }
+  .sv .faite .frise__n { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .sv .en-cours .frise__n { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .sv .frise__t { display: block; font-weight: 600; color: var(--ink); padding-top: 6px; }
+  .sv .a-venir .frise__t { color: var(--muted); font-weight: 500; }
+  .sv .frise__d { display: block; font-size: .88rem; color: var(--muted); }
+  .sv .en-cours .frise__d { color: var(--navy); font-weight: 600; }
+  .sv .msgs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .sv .msgs li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .sv .msgs time { font-size: .85rem; font-weight: 600; color: var(--teal-700); }
+  .sv .msgs p { margin: 4px 0 0; }
+  .sv .projet__wa { margin-top: 28px; }
+  .sv .projet__maj { margin-top: 20px; font-size: .85rem; color: var(--muted); }
+</style>

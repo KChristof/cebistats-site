@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /suivi-admin-maquette
 
 Sitemap: https://cebistats.com/sitemap-index.xml

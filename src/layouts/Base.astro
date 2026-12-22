@@ -10,8 +10,10 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   jsonLd?: object;
+  /** Page exclue des moteurs de recherche (suivi client, administration) */
+  noindex?: boolean;
 }
-const { title, description, image = '/og-image.png', type = 'website', jsonLd } = Astro.props;
+const { title, description, image = '/og-image.png', type = 'website', jsonLd, noindex = false } = Astro.props;
 const fullTitle = title.includes('CEBI Stats') ? title : `${title} | CEBI Stats`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -51,6 +53,7 @@ const org = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />

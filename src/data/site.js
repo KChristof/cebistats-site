@@ -20,6 +20,7 @@ export const nav = [
   { href: '/outils', label: 'Outils' },
   { href: '/blog', label: 'Blog' },
   { href: '/a-propos', label: 'Le cabinet' },
+  { href: '/suivi', label: 'Suivre mon projet' },
 ];
 
 export const tools = ['R', 'Shiny', 'Stata', 'SPSS', 'Python', 'Epi Info', 'KoboToolbox', 'ODK', 'DHIS2', 'Excel'];

@@ -1,0 +1,444 @@
+---
+// MAQUETTE de l'administration du suivi. Absente du menu et du sitemap, non indexée.
+// La version réelle sera à une adresse non devinable, protégée par mot de passe
+// et application d'authentification, avec contrôle des droits côté serveur.
+import Base from '../layouts/Base.astro';
+import { tarifs } from '../data/site.js';
+const prestations = ['Analyse de thèse', 'Analyse de mémoire', ...tarifs.map((t) => t.p)].filter((v, i, a) => a.indexOf(v) === i);
+---
+<Base title="Administration du suivi (maquette)" description="Maquette de l’administration du suivi de projet." noindex>
+  <div class="wrap ad">
+    <aside class="maquette">
+      <strong>Maquette, données fictives.</strong> Rien n’est enregistré sur un serveur et aucun e-mail n’est réellement envoyé.
+      Les changements apparaissent sur <a href="/suivi">la page client</a> (référence <code>CEBI-2026-001</code>).
+      <button type="button" class="lien" id="reset">Réinitialiser la maquette</button>
+    </aside>
+
+    <!-- Connexion -->
+    <section id="login" class="login" aria-labelledby="login-t">
+      <h1 id="login-t">Administration du suivi</h1>
+      <form id="form-login" class="login__form">
+        <div class="field"><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" /></div>
+        <div class="field"><label for="totp">Code de l’application d’authentification</label><input id="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 chiffres" /></div>
+        <button class="btn btn--primary" type="submit">Se connecter</button>
+        <p class="note">Maquette : n’importe quelle saisie est acceptée.</p>
+      </form>
+    </section>
+
+    <!-- Espace -->
+    <section id="espace" hidden>
+      <div class="ad__bar">
+        <h1>Projets suivis</h1>
+        <div class="ad__actions">
+          <label class="chk"><input type="checkbox" id="voir-archives" /> Afficher les projets archivés</label>
+          <button class="btn btn--primary btn--sm" type="button" id="nouveau">Nouveau projet</button>
+          <button class="btn btn--line btn--sm" type="button" id="deconnexion">Se déconnecter</button>
+        </div>
+      </div>
+
+      <div class="ad__grid">
+        <nav aria-label="Projets"><ul class="liste" id="liste"></ul></nav>
+        <div id="detail" class="detail" tabindex="-1"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Boîte de confirmation -->
+  <dialog id="dlg" class="dlg" aria-labelledby="dlg-t">
+    <form method="dialog">
+      <h2 id="dlg-t"></h2>
+      <div id="dlg-c"></div>
+      <div class="btn-row">
+        <button class="btn btn--line" value="non">Annuler</button>
+        <button class="btn btn--primary" value="oui" id="dlg-ok">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Création de projet -->
+  <dialog id="dlg-new" class="dlg" aria-labelledby="new-t">
+    <form method="dialog" id="form-new">
+      <h2 id="new-t">Nouveau projet</h2>
+      <div class="field">
+        <label for="n-prest">Prestation</label>
+        <input id="n-prest" list="prestations" required />
+        <datalist id="prestations">{prestations.map((p) => <option value={p} />)}</datalist>
+      </div>
+      <div class="field"><label for="n-liv">Date de livraison prévue</label><input id="n-liv" type="date" required /></div>
+      <div class="field"><label for="n-nom">Nom du client <span class="opt">(visible par vous seul)</span></label><input id="n-nom" required /></div>
+      <div class="field"><label for="n-mail">E-mail du client <span class="opt">(facultatif)</span></label><input id="n-mail" type="email" /></div>
+      <p class="err" id="new-err" hidden>Indiquez la prestation, la date de livraison et le nom du client.</p>
+      <p class="note">La référence et le code d’accès sont générés automatiquement.</p>
+      <div class="btn-row">
+        <button class="btn btn--line" value="non" formnovalidate>Annuler</button>
+        <button class="btn btn--primary" value="oui" id="new-ok">Créer le projet</button>
+      </div>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import { lire, ecrire, reinitialiser } from '../lib/suivi/demo.js';
+  import { etapesVisibles, etapeCourante, phraseEtape, voisine, estTermine, dateSuppression, nouvellesEtapes } from '../lib/suivi/etapes.js';
+  import { genererCode, formaterReference } from '../lib/suivi/codes.js';
+  import { whatsappAvancement, emailEtape, emailOuverture } from '../lib/suivi/messages.js';
+
+  const $ = (id: string) => document.getElementById(id) as any;
+  let projets: any[] = [];
+  let selRef: string | null = null;
+  let flash: { type: 'prevenir' | 'code'; html?: string; code?: string; ref: string } | null = null;
+
+  const aujourdHui = () => new Date().toISOString().slice(0, 10);
+  const maintenant = () => new Date().toISOString().slice(0, 16);
+  const dCourte = (iso: string) => new Date(iso.length === 10 ? iso + 'T00:00:00' : iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const dHeure = (iso: string) => `${dCourte(iso)} à ${new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const sauver = (p: any) => { p.maj = new Date().toISOString(); ecrire(projets); };
+  const projet = () => projets.find((p) => p.ref === selRef);
+
+  // --- Confirmation (boîte de dialogue accessible au clavier) ---
+  function confirmer(titre: string, html: string, ok = 'Confirmer'): Promise<boolean> {
+    const dlg = $('dlg');
+    $('dlg-t').textContent = titre; $('dlg-c').innerHTML = html; $('dlg-ok').textContent = ok;
+    dlg.showModal();
+    return new Promise((r) => dlg.addEventListener('close', () => r(dlg.returnValue === 'oui'), { once: true }));
+  }
+
+  // --- E-mails (simulés dans la maquette) ---
+  const echecSimule = () => ($('simuler-echec') as HTMLInputElement | null)?.checked;
+  function envoyerEmail(p: any, type: 'ouverture' | 'etape', code?: string) {
+    if (!p.client.email || !p.client.emailsActifs) return null;
+    const { numero, total, libelle } = etapeCourante(p);
+    const mail = type === 'etape' ? emailEtape({ ref: p.ref, numero, total, libelle, attente: !!p.attente }) : emailOuverture({ ref: p.ref, code });
+    const statut = echecSimule() ? 'échec' : 'envoyé';
+    // L'historique ne contient jamais le code d'accès : seulement date, objet, statut
+    p.emails.unshift({ date: maintenant(), objet: mail.objet, statut, type });
+    return { ...mail, statut };
+  }
+
+  // --- Liste des projets ---
+  function badges(p: any) {
+    const b: string[] = [];
+    if (p.archive) b.push('<span class="badge">Archivé</span>');
+    else if (estTermine(p)) b.push('<span class="badge badge--ok">Terminé</span>');
+    else if (p.livraison < aujourdHui()) b.push('<span class="badge badge--late">En retard</span>');
+    if (p.attente && !estTermine(p)) b.push('<span class="badge badge--wait">En attente du client</span>');
+    if (p.emails.some((e: any) => e.statut === 'échec')) b.push('<span class="badge badge--late">E-mail en échec</span>');
+    return b.join(' ');
+  }
+
+  function rendreListe() {
+    const voirArch = $('voir-archives').checked;
+    const items = projets.filter((p) => voirArch || !p.archive).sort((a, b) => a.livraison.localeCompare(b.livraison));
+    $('liste').innerHTML = items.map((p) => {
+      const { numero, total } = etapeCourante(p);
+      return `<li><button type="button" data-ref="${esc(p.ref)}" aria-current="${p.ref === selRef}">
+        <span class="liste__ref">${esc(p.ref)}</span>
+        <span class="liste__p">${esc(p.prestation)} · étape ${numero}/${total}</span>
+        <span class="liste__d">Livraison : ${dCourte(p.livraison)}</span>
+        <span class="liste__b">${badges(p)}</span></button></li>`;
+    }).join('') || '<li class="vide">Aucun projet.</li>';
+  }
+
+  // --- Détail d'un projet ---
+  function rendreDetail() {
+    const p = projet();
+    const d = $('detail');
+    if (!p) { d.innerHTML = '<p class="vide">Choisissez un projet dans la liste.</p>'; return; }
+    const vis = etapesVisibles(p);
+    const avant = voisine(p, -1), apres = voisine(p, +1);
+    const echec = p.emails.find((e: any) => e.statut === 'échec');
+    const suppression = p.cloture ? dateSuppression(p.cloture) : null;
+    const peutMail = !!p.client.email && p.client.emailsActifs;
+
+    d.innerHTML = `
+      ${echec ? `<p class="alerte" role="alert">L’e-mail « ${esc(echec.objet)} » du ${dHeure(echec.date)} n’a pas pu être envoyé. L’étape est bien enregistrée.</p>` : ''}
+      ${flash && flash.ref === p.ref ? rendreFlash(p) : ''}
+      <div class="det__head">
+        <div>
+          <p class="det__ref">${esc(p.ref)}</p>
+          <h2>${esc(p.prestation)}</h2>
+          <p class="det__meta">${esc(phraseEtape(p))} · livraison prévue le ${dCourte(p.livraison)}</p>
+        </div>
+      </div>
+      <dl class="det__client">
+        <div><dt>Client</dt><dd>${esc(p.client.nom)}</dd></div>
+        <div><dt>E-mail</dt><dd>${p.client.email ? esc(p.client.email) : 'aucun'}</dd></div>
+        ${suppression ? `<div><dt>Suppression automatique</dt><dd>${dCourte(suppression)} (6 mois après la clôture)</dd></div>` : ''}
+      </dl>
+
+      <section class="det__bloc">
+        <h3>Étapes</h3>
+        <ol class="etapes">
+          ${p.etapes.map((e: any, i: number) => {
+            const v = vis.find((x: any) => x.index === i);
+            const statut = e.masquee ? 'masquee' : v.statut;
+            return `<li class="${statut}">
+              <span class="etapes__n">${e.masquee ? '–' : v.numero}</span>
+              <span class="etapes__t">${esc(e.libelle)}${e.date && !e.masquee && statut !== 'a-venir' ? ` <small>${statut === 'faite' ? 'terminée le' : 'depuis le'} ${dCourte(e.date)}</small>` : ''}</span>
+              <label class="chk chk--sm"><input type="checkbox" data-masquer="${i}" ${e.masquee ? 'checked' : ''} ${i === p.courante ? 'disabled' : ''} /> Masquer</label>
+            </li>`;
+          }).join('')}
+        </ol>
+        <div class="btn-row">
+          <button class="btn btn--line btn--sm" type="button" data-act="reculer" ${avant === null ? 'disabled' : ''}>← Revenir en arrière</button>
+          <button class="btn btn--primary btn--sm" type="button" data-act="avancer" ${apres === null ? 'disabled' : ''}>${apres === null ? 'Projet terminé' : `Passer à : ${esc(p.etapes[apres].libelle)}`}</button>
+        </div>
+      </section>
+
+      <section class="det__bloc">
+        <h3>En attente du client</h3>
+        <div class="field">
+          <label for="f-attente">Ce que vous attendez du client</label>
+          <input id="f-attente" value="${esc(p.attente || '')}" placeholder="Ex. : Validez le plan d’analyse envoyé sur WhatsApp." aria-describedby="h-att" />
+          <small id="h-att">N’écrivez aucune donnée de patient.</small>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--line btn--sm" type="button" data-act="attente">Enregistrer</button>
+          ${p.attente ? '<button class="btn btn--line btn--sm" type="button" data-act="attente-effacer">Plus rien en attente</button>' : ''}
+        </div>
+      </section>
+
+      <section class="det__bloc">
+        <h3>Écrire un message</h3>
+        <div class="field">
+          <label for="f-msg">Message visible par le client</label>
+          <textarea id="f-msg" rows="3" aria-describedby="h-msg"></textarea>
+          <small id="h-msg">N’écrivez aucune donnée de patient.</small>
+        </div>
+        <button class="btn btn--line btn--sm" type="button" data-act="message">Publier le message</button>
+      </section>
+
+      <section class="det__bloc">
+        <h3>E-mails</h3>
+        <label class="chk"><input type="checkbox" data-act="opt-etape" ${p.emailAChaqueEtape ? 'checked' : ''} ${p.client.email ? '' : 'disabled'} /> Envoyer un e-mail à chaque changement d’étape</label>
+        <label class="chk"><input type="checkbox" data-act="opt-stop" ${p.client.emailsActifs ? '' : 'checked'} ${p.client.email ? '' : 'disabled'} /> Arrêter les e-mails à ce client</label>
+        ${p.client.email ? '' : '<p class="note">Aucune adresse e-mail : le client est prévenu par WhatsApp uniquement.</p>'}
+        <label class="chk chk--demo"><input type="checkbox" id="simuler-echec" /> Maquette : simuler un échec d’envoi</label>
+        ${p.emails.length ? `<table class="hist"><caption class="visually-hidden">Historique des e-mails</caption>
+          <thead><tr><th>Date</th><th>Objet</th><th>Statut</th><th></th></tr></thead>
+          <tbody>${p.emails.map((e: any, k: number) => `<tr>
+            <td>${dHeure(e.date)}</td><td>${esc(e.objet)}</td>
+            <td class="${e.statut === 'échec' ? 'ko' : 'ok'}">${e.statut}</td>
+            <td>${e.type === 'etape' && peutMail ? `<button class="lien" type="button" data-renvoyer="${k}">Renvoyer</button>` : ''}</td></tr>`).join('')}</tbody></table>`
+          : '<p class="note">Aucun e-mail envoyé.</p>'}
+      </section>
+
+      <section class="det__bloc">
+        <h3>Code d’accès</h3>
+        <p class="note">Le code n’est lisible qu’à sa création. Pour le renvoyer, générez-en un nouveau : l’ancien ne fonctionnera plus.</p>
+        <button class="btn btn--line btn--sm" type="button" data-act="code">Générer un nouveau code</button>
+      </section>
+
+      <section class="det__bloc det__danger">
+        <button class="btn btn--line btn--sm" type="button" data-act="archiver">${p.archive ? 'Désarchiver' : 'Archiver'}</button>
+        <button class="btn btn--line btn--sm btn--danger" type="button" data-act="supprimer">Supprimer le projet</button>
+      </section>`;
+  }
+
+  function rendreFlash(p: any) {
+    if (!flash) return '';
+    if (flash.type === 'code') {
+      const peut = !!p.client.email && p.client.emailsActifs;
+      return `<div class="flash" role="status">
+        <p><strong>Code d’accès de ${esc(p.ref)} : <code>${esc(flash.code!)}</code></strong><br />Notez-le ou envoyez-le maintenant : il ne sera plus affiché.</p>
+        <div class="btn-row">
+          <a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Bonjour, suivez votre projet ${p.ref} sur cebistats.com/suivi. Votre code d’accès : ${flash.code}`)}">Envoyer sur WhatsApp</a>
+          ${peut ? '<button class="btn btn--primary btn--sm" type="button" data-act="mail-ouverture">Envoyer l’e-mail d’ouverture du suivi</button>' : ''}
+        </div></div>`;
+    }
+    return `<div class="flash" role="status">${flash.html}</div>`;
+  }
+
+  function proposerPrevenir(p: any, mailEnvoye: any) {
+    const phrase = phraseEtape(p).replace(/^Étape \d+ sur \d+ : /, '');
+    const wa = whatsappAvancement(p.ref, phrase);
+    const peut = !!p.client.email && p.client.emailsActifs;
+    flash = { type: 'prevenir', ref: p.ref, html: `
+      <p><strong>Étape enregistrée.</strong> ${mailEnvoye ? (mailEnvoye.statut === 'envoyé' ? 'E-mail envoyé au client.' : 'L’e-mail n’a pas pu être envoyé.') : ''}</p>
+      <p class="note">Message prêt : « ${esc(wa)} »</p>
+      <div class="btn-row">
+        <a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa)}">Prévenir sur WhatsApp</a>
+        ${peut && !mailEnvoye ? '<button class="btn btn--primary btn--sm" type="button" data-act="mail-etape">Prévenir par e-mail</button>' : ''}
+      </div>` };
+  }
+
+  function tout() { rendreListe(); rendreDetail(); }
+
+  // --- Actions ---
+  async function agir(act: string, el: HTMLElement) {
+    const p = projet(); if (!p) return;
+    if (act === 'avancer') {
+      const i = voisine(p, +1); if (i === null) return;
+      const auto = p.emailAChaqueEtape && p.client.email && p.client.emailsActifs;
+      if (auto) {
+        const ok = await confirmer('Confirmer la nouvelle étape', `<p>Passer à « ${esc(p.etapes[i].libelle)} » ?</p><p>Un e-mail sera envoyé à ${esc(p.client.email)}.</p>`, 'Confirmer et envoyer');
+        if (!ok) return;
+      }
+      p.courante = i; p.etapes[i].date = aujourdHui();
+      if (estTermine(p)) p.cloture = aujourdHui();
+      const mail = auto ? envoyerEmail(p, 'etape') : null; // un échec d'envoi ne bloque pas l'étape
+      sauver(p); proposerPrevenir(p, mail);
+    } else if (act === 'reculer') {
+      const i = voisine(p, -1); if (i === null) return;
+      p.etapes[p.courante].date = null; p.courante = i; p.cloture = null; // jamais d'e-mail en arrière
+      sauver(p); flash = { type: 'prevenir', ref: p.ref, html: '<p><strong>Retour à l’étape précédente.</strong> Aucun e-mail n’est envoyé.</p>' };
+    } else if (act === 'attente' || act === 'attente-effacer') {
+      p.attente = act === 'attente' ? ($('f-attente').value.trim() || null) : null; sauver(p); flash = null;
+    } else if (act === 'message') {
+      const t = $('f-msg').value.trim(); if (!t) { $('f-msg').focus(); return; }
+      p.messages.unshift({ date: maintenant(), texte: t }); sauver(p); flash = { type: 'prevenir', ref: p.ref, html: '<p><strong>Message publié</strong> sur la page du client.</p>' };
+    } else if (act === 'mail-etape') {
+      const m = envoyerEmail(p, 'etape'); sauver(p); proposerPrevenir(p, m);
+    } else if (act === 'mail-ouverture' && flash?.code) {
+      const m = envoyerEmail(p, 'ouverture', flash.code); sauver(p);
+      flash = { type: 'prevenir', ref: p.ref, html: `<p><strong>${m?.statut === 'envoyé' ? 'E-mail d’ouverture envoyé.' : 'L’e-mail d’ouverture n’a pas pu être envoyé.'}</strong> Le code n’est plus affiché.</p>` };
+    } else if (act === 'code') {
+      const ok = await confirmer('Générer un nouveau code', '<p>L’ancien code ne fonctionnera plus. Le client devra utiliser le nouveau.</p>', 'Générer');
+      if (!ok) return;
+      const code = genererCode(); p.codeDemo = code; sauver(p); flash = { type: 'code', ref: p.ref, code };
+    } else if (act === 'archiver') {
+      p.archive = !p.archive; sauver(p); flash = null;
+    } else if (act === 'supprimer') {
+      const ok = await confirmer('Supprimer le projet', `<p>Supprimer définitivement ${esc(p.ref)} ? Cette action ne peut pas être annulée.</p>`, 'Supprimer');
+      if (!ok) return;
+      projets = projets.filter((x) => x !== p); ecrire(projets); selRef = null; flash = null;
+    } else if (act === 'opt-etape') {
+      p.emailAChaqueEtape = (el as HTMLInputElement).checked; sauver(p);
+    } else if (act === 'opt-stop') {
+      p.client.emailsActifs = !(el as HTMLInputElement).checked; sauver(p);
+    }
+    tout();
+  }
+
+  $('detail').addEventListener('click', (e: Event) => {
+    const t = e.target as HTMLElement;
+    const b = t.closest('[data-act]') as HTMLElement | null;
+    if (b && b.tagName === 'BUTTON') agir(b.dataset.act!, b);
+    const r = t.closest('[data-renvoyer]') as HTMLElement | null;
+    if (r) { const p = projet(); const m = envoyerEmail(p, 'etape'); sauver(p); proposerPrevenir(p, m); tout(); }
+  });
+  $('detail').addEventListener('change', (e: Event) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset.act) agir(t.dataset.act, t);
+    if (t.dataset.masquer !== undefined) { const p = projet(); p.etapes[+t.dataset.masquer].masquee = t.checked; sauver(p); tout(); }
+  });
+  $('liste').addEventListener('click', (e: Event) => {
+    const b = (e.target as HTMLElement).closest('[data-ref]') as HTMLElement | null;
+    if (!b) return;
+    selRef = b.dataset.ref!; flash = null; tout();
+    $('detail').focus();
+  });
+  $('voir-archives').addEventListener('change', rendreListe);
+
+  // --- Création ---
+  $('nouveau').addEventListener('click', () => { $('form-new').reset(); $('new-err').hidden = true; $('dlg-new').showModal(); });
+  // « submit » n'arrive qu'après la validation du navigateur (champs requis, format de l'e-mail)
+  $('form-new').addEventListener('submit', (e: SubmitEvent) => {
+    if ((e.submitter as HTMLButtonElement | null)?.value !== 'oui') return;
+    const prest = $('n-prest').value.trim(), liv = $('n-liv').value, nom = $('n-nom').value.trim(), mail = $('n-mail').value.trim();
+    if (!prest || !liv || !nom) { e.preventDefault(); $('new-err').hidden = false; return; }
+    const annee = new Date().getFullYear();
+    const num = Math.max(0, ...projets.map((p) => p.ref.startsWith(`CEBI-${annee}-`) ? +p.ref.slice(-3) : 0)) + 1;
+    const code = genererCode();
+    const p = {
+      ref: formaterReference(annee, num), prestation: prest, livraison: liv,
+      client: { nom, email: mail || null, emailsActifs: true },
+      etapes: nouvellesEtapes(), courante: 0, attente: null, messages: [],
+      emailAChaqueEtape: false, emails: [], codeDemo: code, cloture: null, archive: false, maj: new Date().toISOString(),
+    };
+    p.etapes[0].date = aujourdHui();
+    projets.push(p); ecrire(projets); selRef = p.ref; flash = { type: 'code', ref: p.ref, code };
+    tout();
+  });
+
+  // --- Connexion (maquette) ---
+  const SESSION_ADMIN = 'cebi-suivi-admin-maquette';
+  function ouvrir() { $('login').hidden = true; $('espace').hidden = false; projets = lire(); selRef = selRef || projets[0]?.ref || null; tout(); }
+  $('form-login').addEventListener('submit', (e: Event) => { e.preventDefault(); sessionStorage.setItem(SESSION_ADMIN, '1'); ouvrir(); });
+  $('deconnexion').addEventListener('click', () => { sessionStorage.removeItem(SESSION_ADMIN); location.reload(); });
+  $('reset').addEventListener('click', () => { projets = reinitialiser(); selRef = projets[0].ref; flash = null; if (!$('espace').hidden) tout(); });
+  if (sessionStorage.getItem(SESSION_ADMIN)) ouvrir();
+</script>
+
+<style is:global>
+  /* Styles globaux limités à cette page : le contenu est créé par JavaScript (hors portée des styles scopés d’Astro) */
+  .ad { padding-top: clamp(24px, 4vw, 40px); padding-bottom: 96px; }
+  .ad .maquette { padding: 14px 18px; border-radius: var(--radius); background: #fff4c7; color: #5c4300; font-size: .92rem; margin-bottom: 28px; }
+  .ad .maquette code { font-family: ui-monospace, Consolas, monospace; }
+  .ad .maquette a, .ad .maquette .lien { color: #5c4300; }
+  .ad .lien { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: var(--navy-700); }
+  .ad .note { font-size: .88rem; color: var(--muted); margin: 6px 0; }
+  .ad .opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  .ad .err { color: #b42318; font-weight: 600; margin: 0; }
+  .ad .btn--sm { padding: 9px 14px; font-size: .9rem; }
+  .ad .btn--danger { border-color: #b42318; color: #b42318; }
+  .ad .btn--danger:hover { background: #b42318; color: #fff; }
+  .ad .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ad .login h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .ad .login__form { display: grid; gap: 16px; max-width: 380px; margin-top: 20px; }
+  .ad .login__form .btn { justify-self: start; }
+  .ad__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .ad__bar h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0; }
+  .ad__actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ad .chk { display: flex; gap: 8px; align-items: center; font-size: .93rem; cursor: pointer; margin: 6px 0; }
+  .ad .chk input { width: 18px; height: 18px; accent-color: var(--navy); }
+  .ad .chk--sm { font-size: .82rem; color: var(--muted); margin: 0; }
+  .ad .chk--demo { color: #8a6500; }
+  .ad__grid { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+  .ad .liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .ad .liste button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 14px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; font: inherit; color: var(--text); }
+  .ad .liste button[aria-current='true'] { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--navy); }
+  .ad .liste__ref { font-weight: 700; color: var(--ink); font-family: ui-monospace, Consolas, monospace; }
+  .ad .liste__p, .ad .liste__d { font-size: .88rem; color: var(--muted); }
+  .ad .liste__b { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .ad .badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 3px; background: #eef1f4; color: var(--muted); }
+  .ad .badge--late { background: #fde3e1; color: #a1251b; }
+  .ad .badge--wait { background: #fdf1e4; color: #8a4b0b; }
+  .ad .badge--ok { background: var(--teal-50); color: var(--teal-700); }
+  .ad .vide { color: var(--muted); }
+  .ad .detail { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(18px, 3vw, 28px); min-width: 0; }
+  .ad .detail:focus { outline: none; }
+  .ad .alerte { margin: 0 0 16px; padding: 12px 14px; background: #fde3e1; color: #7a1a12; border-radius: var(--radius); font-weight: 600; }
+  .ad .flash { margin: 0 0 18px; padding: 14px 16px; background: var(--teal-50); border-radius: var(--radius); }
+  .ad .flash p { margin: 0 0 8px; }
+  .ad .flash code { font-size: 1.15rem; letter-spacing: .08em; background: #fff; padding: 2px 8px; border-radius: 3px; }
+  .ad .det__ref { margin: 0; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--teal-700); }
+  .ad .det__head h2 { font-size: 1.5rem; margin: 4px 0; }
+  .ad .det__meta { color: var(--muted); margin: 0; }
+  .ad .det__client { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 20px; margin: 18px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
+  .ad .det__client dt { font-size: .8rem; color: var(--muted); }
+  .ad .det__client dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .ad .det__bloc { padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  .ad .det__bloc h3 { font-size: 1.05rem; margin: 0; }
+  .ad .det__bloc > .btn { justify-self: start; }
+  .ad .det__danger { border-bottom: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+  .ad .etapes { list-style: none; padding: 0; margin: 0; }
+  .ad .etapes li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0f3f5; }
+  .ad .etapes__n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; border: 2px solid var(--line); color: var(--muted); }
+  .ad .faite .etapes__n { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .ad .en-cours .etapes__n { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .ad .en-cours .etapes__t { font-weight: 700; color: var(--ink); }
+  .ad .masquee .etapes__t { text-decoration: line-through; color: var(--muted); }
+  .ad .etapes__t small { color: var(--muted); font-weight: 400; }
+  .ad .hist { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .ad .hist th, .ad .hist td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ad .hist th { color: var(--muted); font-weight: 600; }
+  .ad .hist .ko { color: #a1251b; font-weight: 700; }
+  .ad .hist .ok { color: var(--teal-700); }
+  .dlg { border: 0; border-radius: 10px; padding: 24px; width: min(480px, calc(100vw - 32px)); box-shadow: 0 30px 60px -20px rgba(6, 34, 61, .5); }
+  .dlg::backdrop { background: rgba(6, 34, 61, .45); }
+  .dlg form { display: grid; gap: 14px; }
+  .dlg h2 { font-size: 1.3rem; margin: 0; }
+  .dlg .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  .dlg .err { color: #b42318; font-weight: 600; margin: 0; }
+  .dlg .opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+@media (max-width: 900px) {
+  .ad__grid { grid-template-columns: 1fr; }
+  .ad .etapes li { grid-template-columns: 28px 1fr; }
+  .ad .etapes li .chk { grid-column: 2; }
+  .ad .hist thead { display: none; }
+  .ad .hist tr { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ad .hist td { border: 0; padding: 2px 0; }
+}
+</style>
