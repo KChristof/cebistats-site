@@ -21,20 +21,25 @@ const site = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "CEBI Stats",
-  alternateName: "Cabinet d’Études Biostatistique & Informatique",
+  alternateName: "Cabinet d’Études Biostatistique et Informatique",
   url: "https://cebistats.com/",
 };
 
+// Pas d'adresse postale ni de note d'avis
 const org = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
-  name: 'CEBI Stats — Cabinet d’Études Biostatistique & Informatique',
+  name: 'CEBI Stats',
+  alternateName: 'Cabinet d’Études Biostatistique et Informatique',
   url: 'https://cebistats.com',
   logo: 'https://cebistats.com/logo-cb.png',
+  image: 'https://cebistats.com/og-image.png',
   email: contact.email,
   telephone: '+' + contact.phoneIntl,
-  address: { '@type': 'PostalAddress', addressLocality: 'Abidjan', addressCountry: 'CI' },
-  areaServed: 'CI',
+  areaServed: [
+    { '@type': 'City', name: 'Abidjan' },
+    { '@type': 'City', name: 'Bingerville' },
+  ],
   sameAs: [contact.facebook, contact.validthese],
 };
 ---

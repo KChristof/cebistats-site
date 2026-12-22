@@ -1,0 +1,153 @@
+---
+// Page ciblée sur la recherche « analyse statistique Abidjan ». Aucune autre page ne reprend son title ni son H1.
+import Base from '../layouts/Base.astro';
+import { contact, whatsapp } from '../data/site.js';
+
+const waDevis = whatsapp('Bonjour CEBI Stats, je voudrais un devis pour une analyse statistique. Mon sujet : … Ma date limite : …');
+
+const pourQui = [
+  { t: 'Étudiants et doctorants', p: 'thèses de médecine, de pharmacie et d’odontostomatologie, mémoires.' },
+  { t: 'Chercheurs et équipes hospitalières', p: 'articles scientifiques, études cliniques et épidémiologiques.' },
+  { t: 'ONG et programmes de santé', p: 'enquêtes de terrain, suivi d’indicateurs, tableaux de bord.' },
+];
+const analyses = [
+  { t: 'Statistiques descriptives', p: 'effectifs, moyennes, tableaux et graphiques.' },
+  { t: 'Tests comparatifs', p: 't de Student, ANOVA, Chi-2, Fisher, Mann-Whitney, Kruskal-Wallis.' },
+  { t: 'Régressions', p: 'linéaire, logistique et de Poisson, uni- et multivariées.' },
+  { t: 'Analyse de survie', p: 'Kaplan-Meier, log-rank, modèle de Cox.' },
+  { t: 'Préparation de l’étude', p: 'taille d’échantillon, puissance et plan d’analyse statistique.' },
+  { t: 'Aide à la discussion', p: 'interprétation, comparaison avec la littérature, plan commenté et relecture de votre texte.' },
+];
+const livrables = [
+  'Une base de données nettoyée, avec les corrections tracées.',
+  'Des tableaux et figures prêts à intégrer.',
+  'Un rapport d’analyse interprété.',
+  'En option, avec un prix à part : les scripts R, SPSS ou Stata.',
+];
+const etapes = [
+  { t: 'Premier échange gratuit.', p: 'Vous présentez votre sujet, vos objectifs et votre date limite.' },
+  { t: 'Devis et délai.', p: 'Ils sont fixés avant le début du travail.' },
+  { t: 'Contrôle des données.', p: 'Nous repérons les doublons, les valeurs impossibles et les données manquantes.' },
+  { t: 'Analyse.', p: 'Chaque méthode est choisie selon vos objectifs et vos variables, puis validée avec vous.' },
+  { t: 'Restitution.', p: 'Nous vous expliquons les résultats pour que vous puissiez les défendre.' },
+];
+// Méthodes reprises de /realisations quand l'étude y figure ; la troisième n'y est pas encore.
+const etudes = [
+  { t: 'Survie à 5 ans des patientes atteintes d’un cancer du sein.', m: 'Kaplan-Meier, modèle de Cox' },
+  { t: 'Survie à 5 ans des patientes atteintes d’un cancer du col de l’utérus.', m: 'Kaplan-Meier, modèle de Cox' },
+  { t: 'Facteurs pronostiques des patients admis en réanimation dans un pôle de gynécologie, d’obstétrique et de pédiatrie.' },
+];
+const faq = [
+  {
+    q: 'Combien coûte une analyse statistique à Abidjan ?',
+    a: 'À partir de 75 000 FCFA pour un mémoire et de 100 000 FCFA pour une thèse. Le montant définitif dépend du volume de données et des analyses demandées. Le devis est gratuit.',
+    link: { href: '/tarifs', label: 'Voir les tarifs' },
+  },
+  { q: 'Combien de temps faut-il ?', a: 'Pour une thèse dont la base est déjà saisie, comptez en général 3 à 5 jours ouvrés. Le délai est toujours fixé avec vous avant de commencer.' },
+  { q: 'Je ne suis pas à l’aise avec les statistiques. Est-ce un problème ?', a: 'Non. Nous prenons en charge la partie technique et nous vous expliquons chaque résultat.' },
+  { q: 'Que faut-il préparer pour demander un devis ?', a: 'Votre protocole ou un résumé de la méthodologie, une description de votre base, même incomplète, et votre date limite. N’envoyez aucune donnée permettant d’identifier un patient.' },
+  { q: 'Travaillez-vous en dehors d’Abidjan ?', a: 'Oui. L’accompagnement se fait aussi à distance.' },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title="Analyse statistique à Abidjan : thèses, études | CEBI Stats"
+  description="Analyse statistique à Abidjan pour thèses, mémoires, articles et enquêtes : R, SPSS, Stata. Résultats expliqués, premier échange gratuit."
+  jsonLd={faqLd}
+>
+  <header class="ah">
+    <div class="wrap">
+      <h1>Analyse statistique à Abidjan</h1>
+      <p class="lead ah__lead">CEBI Stats réalise l’analyse statistique de vos thèses, mémoires, articles et enquêtes, à Abidjan et à distance. Vous recevez des résultats vérifiés, des tableaux prêts à intégrer et une explication claire de chaque chiffre.</p>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={waDevis} target="_blank" rel="noopener">Demander un devis sur WhatsApp</a>
+        <a class="btn btn--line" href="/realisations">Voir les études menées</a>
+      </div>
+      <p class="ah__note">Premier échange gratuit · Prix affichés · Données confidentielles</p>
+    </div>
+  </header>
+
+  <div class="wrap ab">
+    <section aria-labelledby="h-qui">
+      <h2 id="h-qui">Pour qui&nbsp;?</h2>
+      <ul class="defs">{pourQui.map((x) => <li><strong>{x.t}&nbsp;:</strong> {x.p}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-analyses">
+      <h2 id="h-analyses">Les analyses que nous réalisons</h2>
+      <ul class="defs defs--2">{analyses.map((x) => <li><strong>{x.t}&nbsp;:</strong> {x.p}</li>)}</ul>
+      <p class="callout">Nous travaillons avec R, SPSS, Stata et Epi Info. Votre faculté impose un logiciel&nbsp;? Dites-le dès le premier échange.</p>
+    </section>
+
+    <section aria-labelledby="h-recevez">
+      <h2 id="h-recevez">Ce que vous recevez</h2>
+      <ul class="ticks">{livrables.map((x) => <li>{x}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-deroule">
+      <h2 id="h-deroule">Comment se déroule votre analyse statistique&nbsp;?</h2>
+      <ol class="etapes">{etapes.map((x) => <li><strong>{x.t}</strong> {x.p}</li>)}</ol>
+    </section>
+
+    <section aria-labelledby="h-etudes">
+      <h2 id="h-etudes">Des études menées dans la santé</h2>
+      <ul class="etudes">
+        {etudes.map((x) => <li>{x.t}{x.m && <span>{x.m}</span>}</li>)}
+      </ul>
+      <p><a class="more" href="/realisations">Voir toutes les réalisations →</a></p>
+    </section>
+
+    <section aria-labelledby="h-engagement">
+      <h2 id="h-engagement">Notre engagement</h2>
+      <p class="engage">Vos données restent confidentielles : elles ne sont ni partagées ni réutilisées. Nous ne modifions jamais des données pour obtenir un résultat significatif et nous ne promettons pas de mention. Nous ne rédigeons ni la discussion ni la conclusion à votre place : vous restez l’auteur de votre travail.</p>
+    </section>
+
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions fréquentes</h2>
+      <div class="faq">
+        {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}{f.link && <> <a href={f.link.href}>{f.link.label}</a></>}</p></details>)}
+      </div>
+    </section>
+
+    <section class="parlons" aria-labelledby="h-parlons">
+      <h2 id="h-parlons">Parlons de votre étude</h2>
+      <p class="lead">Envoyez-nous votre sujet et votre date limite. Le premier échange est gratuit.</p>
+      <ul class="parlons__list">
+        <li>WhatsApp et téléphone : <a href={whatsapp()} target="_blank" rel="noopener">{contact.phoneDisplay}</a></li>
+        <li>E-mail : <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li>Formulaire : <a href="/contact">demander un devis en ligne</a></li>
+        <li>Thèses en santé : <a href={contact.validthese} target="_blank" rel="noopener">Découvrir ValidThèse</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ah { padding: clamp(48px, 7vw, 96px) 0 clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
+  .ah h1 { max-width: 16ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .ah__lead { margin-bottom: 28px; }
+  .ah__note { margin: 20px 0 0; font-size: .9rem; color: var(--muted); }
+  .ab { display: grid; gap: clamp(48px, 6vw, 72px); padding-bottom: 96px; }
+  .ab > section { max-width: 860px; }
+  .ab h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .defs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .defs li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .defs--2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .callout { margin: 20px 0 0; padding: 16px 20px; background: var(--teal-50); border-left: 3px solid var(--teal); color: var(--ink); }
+  .ticks { list-style: none; margin: 0; padding: 0; }
+  .ticks li { padding: 10px 0 10px 26px; border-bottom: 1px solid var(--line); position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 10px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+  .etapes { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
+  .etapes li::marker { font-weight: 700; color: var(--teal-700); }
+  .etudes { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--ink); }
+  .etudes li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+  .etudes span { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); margin-top: 2px; }
+  .engage { font-size: 1.1rem; color: var(--ink); max-width: 65ch; margin: 0; }
+  .parlons { padding: clamp(24px, 4vw, 40px); border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+  .parlons__list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  @media (max-width: 720px) { .defs--2 { grid-template-columns: 1fr; } }
+</style>

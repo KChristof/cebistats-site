@@ -1,0 +1,46 @@
+---
+// Tableau des tarifs. `limit` : nombre de lignes affichées (toutes par défaut).
+import { tarifs } from '../data/site.js';
+interface Props { limit?: number; caption?: string }
+const { limit, caption = 'Prix de départ des prestations' } = Astro.props;
+const rows = limit ? tarifs.slice(0, limit) : tarifs;
+---
+<div class="tt">
+  <table>
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr><th scope="col">Prestation</th><th scope="col">Ce qui est compris</th><th scope="col">Prix</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.p}</th>
+          <td>{r.c}</td>
+          <td class="tt__prix">{r.prix}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .tt { border-top: 1px solid var(--ink); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; font-size: .85rem; font-weight: 600; color: var(--muted); padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+  tbody th, tbody td { text-align: left; vertical-align: top; padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); }
+  tbody th { font-family: var(--display); font-stretch: 104%; font-weight: 600; color: var(--ink); font-size: 1.05rem; width: 32%; }
+  tbody td { color: var(--muted); font-size: .97rem; }
+  tbody td.tt__prix { color: var(--ink); font-weight: 600; white-space: nowrap; text-align: right; padding-right: 0; width: 1%; }
+  thead th:last-child { text-align: right; padding-right: 0; }
+
+  /* Téléphone : chaque prestation devient un bloc lisible */
+  @media (max-width: 720px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table, tbody, tr, th, td { display: block; width: auto !important; }
+    tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+    tbody th, tbody td { padding: 0; border: 0; }
+    tbody th { margin-bottom: 4px; }
+    tbody td { margin-bottom: 8px; }
+    tbody td.tt__prix { text-align: left; white-space: normal; margin: 0; }
+  }
+</style>

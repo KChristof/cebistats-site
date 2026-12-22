@@ -69,7 +69,7 @@ const steps = [
                 <tr><td>Tabagisme</td><td>1,6</td><td>0,9–2,8</td><td>0,104</td></tr>
               </tbody>
             </table>
-            <p class="ly__foot">Régression logistique, n = 412</p>
+            <p class="ly__foot">Régression logistique, n = 412 · Données simulées</p>
           </div>
           <!-- 3 : restitution -->
           <div class="ly ly3">
@@ -84,6 +84,7 @@ const steps = [
               <span class="phone__l">complétude</span>
               <svg viewBox="0 0 80 30"><path d="M0,26 L13,22 L26,23 L40,15 L53,12 L66,8 L80,4" fill="none" stroke="#45a149" stroke-width="2.5"/></svg>
             </div>
+            <p class="ly__sim">Données simulées</p>
           </div>
         </figure>
         <ol class="pipe__dots">{steps.map((_, i) => <li data-dot={i}></li>)}</ol>
@@ -158,6 +159,7 @@ const steps = [
   .ly__foot { margin: auto 0 0; padding-top: 3cqw; font-size: .9em; color: var(--muted); }
   .ly__foot--bad { color: #b42318; font-weight: 600; }
   .ly__foot--ok { color: var(--teal-700); font-weight: 600; }
+  .ly__sim { position: absolute; left: 6cqw; bottom: 4cqw; margin: 0; font-size: .85em; color: var(--muted); }
 
   .ly3 { flex-direction: row; align-items: center; justify-content: center; gap: 6cqw; background: linear-gradient(160deg, #eef3f6, #fff); }
   .doc { width: 44cqw; aspect-ratio: .72; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 5cqw 4cqw; display: flex; flex-direction: column; gap: 2cqw; box-shadow: 0 10px 30px -14px rgba(6,34,61,.3); }

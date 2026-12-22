@@ -2,46 +2,126 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
-import { contact, services, whatsapp } from '../data/site.js';
+import { contact, whatsapp } from '../data/site.js';
+
+// Besoins proposés à l'étape 1. `svc` : identifiants des boutons « Devis pour ce service » de /services.
+const besoins = [
+  { v: 'analyse', l: 'Analyse de thèse ou de mémoire', svc: ['biostatistique'] },
+  { v: 'discussion', l: 'Aide à la discussion des résultats' },
+  { v: 'protocole', l: 'Protocole de recherche' },
+  { v: 'nettoyage', l: 'Nettoyage de base de données' },
+  { v: 'formation', l: 'Formation', svc: ['formation'] },
+  { v: 'tableau', l: 'Tableau de bord', svc: ['tableaux-de-bord'] },
+  { v: 'collecte', l: 'Collecte de données', svc: ['donnees'] },
+  { v: 'site', l: 'Site internet', svc: ['sites-web'] },
+  { v: 'autre', l: 'Autre' },
+];
+const etats = ['Pas encore collectées', 'Sur papier', 'Déjà saisies', 'Déjà nettoyées'];
+const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) => [s, b.v])));
 ---
 <Base
-  title="Contact et devis gratuit"
-  description="Contactez CEBI Stats à Abidjan pour un devis gratuit : analyse statistique de thèse ou d’article, collecte de données, formation. WhatsApp, e-mail ou formulaire."
+  title="Demande de devis"
+  description="Demandez un devis à CEBI Stats en trois étapes : votre besoin, votre projet, vos coordonnées. Premier échange gratuit, par e-mail ou WhatsApp."
 >
-  <PageHead kicker="Contact" title="Parlons de votre projet">
-    Décrivez votre besoin en quelques lignes. Nous revenons vers vous rapidement avec des questions ou un devis.
+  <PageHead kicker="Contact" title="Demander un devis">
+    Trois étapes courtes. Nous revenons vers vous pour un premier échange gratuit.
   </PageHead>
 
   <section class="section" style="padding-top:0">
     <div class="wrap contact">
-      <form class="form" id="contact-form" novalidate>
-        <div class="form__row">
-          <div class="field"><label for="f-nom">Nom et prénom</label><input id="f-nom" name="nom" autocomplete="name" required /></div>
-          <div class="field"><label for="f-tel">Téléphone (facultatif)</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" /></div>
-        </div>
-        <div class="form__row">
+      <form class="form" id="devis" action={`mailto:${contact.email}`} method="post" enctype="text/plain" novalidate>
+        <ol class="prog" aria-label="Étapes de la demande" hidden>
+          <li data-prog="1">Votre besoin</li>
+          <li data-prog="2">Votre projet</li>
+          <li data-prog="3">Vos coordonnées</li>
+        </ol>
+
+        <fieldset class="step" data-step="1">
+          <legend><span class="step__n">Étape 1 sur 3</span>Votre besoin</legend>
+          <div class="choices" id="besoin-group">
+            {besoins.map((b, i) => (
+              <label class="choice">
+                <input type="radio" name="besoin" value={b.l} data-key={b.v} required={i === 0} aria-describedby="err-besoin" />
+                <span>{b.l}</span>
+              </label>
+            ))}
+          </div>
+          <p class="err" id="err-besoin" hidden>Choisissez le type de prestation.</p>
+        </fieldset>
+
+        <fieldset class="step" data-step="2">
+          <legend><span class="step__n">Étape 2 sur 3</span>Votre projet</legend>
           <div class="field">
-            <label for="f-type">Type de projet</label>
-            <select id="f-type" name="type">
-              {services.map((s) => <option value={s.id}>{s.title}</option>)}
-              <option value="autre">Autre</option>
-            </select>
+            <label for="f-desc">Description courte <span class="req">(obligatoire)</span></label>
+            <textarea id="f-desc" name="description" required aria-describedby="err-desc hint-desc" placeholder="Ex. : thèse sur la survie des patientes suivies pour un cancer du col, base Excel de 300 dossiers."></textarea>
+            <small id="hint-desc">N’indiquez ici aucune information permettant d’identifier un patient. Nous vous dirons comment transmettre votre base.</small>
+            <p class="err" id="err-desc" hidden>Décrivez votre projet en quelques mots.</p>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-etude">Type d’étude <span class="opt">(si concerné)</span></label>
+              <input id="f-etude" name="type_etude" placeholder="Ex. : transversale, cohorte, cas-témoins" />
+            </div>
+            <div class="field">
+              <label for="f-etat">État des données</label>
+              <select id="f-etat" name="etat_donnees">
+                <option value="">Choisir…</option>
+                {etats.map((e) => <option>{e}</option>)}
+              </select>
+            </div>
           </div>
           <div class="field">
-            <label for="f-echeance">Échéance (facultatif)</label>
-            <input id="f-echeance" name="echeance" placeholder="ex. soutenance en mars" />
+            <label for="f-date">Date de dépôt ou de soutenance <span class="opt">(facultatif)</span></label>
+            <input id="f-date" name="date_limite" type="date" />
           </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="3">
+          <legend><span class="step__n">Étape 3 sur 3</span>Vos coordonnées</legend>
+          <div class="field">
+            <label for="f-nom">Nom <span class="req">(obligatoire)</span></label>
+            <input id="f-nom" name="nom" autocomplete="name" required aria-describedby="err-nom" />
+            <p class="err" id="err-nom" hidden>Indiquez votre nom.</p>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-tel">Téléphone ou WhatsApp</label>
+              <input id="f-tel" name="telephone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="hint-joindre err-joindre" />
+            </div>
+            <div class="field">
+              <label for="f-mail">E-mail</label>
+              <input id="f-mail" name="email" type="email" autocomplete="email" aria-describedby="hint-joindre err-joindre err-mail" />
+              <p class="err" id="err-mail" hidden>Cette adresse e-mail semble incomplète.</p>
+            </div>
+          </div>
+          <small id="hint-joindre">Indiquez au moins un moyen de vous joindre : téléphone ou e-mail.</small>
+          <p class="err" id="err-joindre" hidden>Indiquez un numéro de téléphone ou une adresse e-mail.</p>
+
+          <div class="hp" aria-hidden="true">
+            <label for="f-site">Ne pas remplir ce champ</label>
+            <input id="f-site" name="site_web" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="send">
+            <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+            <a class="btn btn--wa" id="send-wa" href={whatsapp('Bonjour CEBI Stats, je voudrais un devis. Mon projet : … Ma date limite : …')} target="_blank" rel="noopener">Envoyer par WhatsApp</a>
+          </div>
+          <p class="form__note">
+            « Envoyer la demande » ouvre votre messagerie avec votre demande déjà rédigée.
+            Vos réponses servent uniquement à vous répondre : <a href="/confidentialite">politique de confidentialité</a>.
+          </p>
+        </fieldset>
+
+        <div class="nav-steps" hidden>
+          <button class="btn btn--line" type="button" data-prev>Retour</button>
+          <button class="btn btn--primary" type="button" data-next>Continuer</button>
         </div>
-        <div class="field">
-          <label for="f-msg">Votre projet</label>
-          <textarea id="f-msg" name="message" required placeholder="Type d’étude, objectif, nombre de sujets, état de la base de données…"></textarea>
+
+        <div class="done" id="done" role="status" tabindex="-1" hidden>
+          <p class="done__t">Votre demande est prête dans <span data-canal>votre messagerie</span>.</p>
+          <p>Il ne reste qu’à l’envoyer. Nous revenons ensuite vers vous pour un premier échange gratuit.</p>
+          <p class="form__note">Rien ne s’est ouvert ? Écrivez-nous directement à <a href={`mailto:${contact.email}`}>{contact.email}</a> ou sur <a href={whatsapp()} target="_blank" rel="noopener">WhatsApp</a>.</p>
         </div>
-        <p class="form__err" id="form-err" role="alert" hidden>Merci d’indiquer votre nom et de décrire votre projet.</p>
-        <div class="btn-row">
-          <button class="btn btn--wa" type="submit" data-via="wa">Envoyer par WhatsApp</button>
-          <button class="btn btn--line" type="submit" data-via="mail">Envoyer par e-mail</button>
-        </div>
-        <p class="form__note">Le message s’ouvre dans WhatsApp ou dans votre messagerie, prêt à être envoyé. Aucune donnée n’est enregistrée sur ce site.</p>
       </form>
 
       <aside class="coords">
@@ -60,50 +140,187 @@ import { contact, services, whatsapp } from '../data/site.js';
         <div class="coords__tip">
           <p><strong>Pour un devis plus rapide</strong>, préparez si possible&nbsp;:</p>
           <ul>
-            <li>votre protocole ou résumé de méthodologie,</li>
-            <li>votre base de données (même incomplète),</li>
+            <li>votre protocole ou un résumé de la méthodologie,</li>
+            <li>une description de votre base, même incomplète,</li>
             <li>votre date limite.</li>
           </ul>
+          <p class="coords__price">Prix de départ : <a href="/tarifs">voir les tarifs</a>.</p>
         </div>
       </aside>
     </div>
   </section>
 </Base>
 
-<script define:vars={{ phone: contact.phoneIntl, email: contact.email }}>
-  const form = document.getElementById('contact-form');
-  const err = document.getElementById('form-err');
-  const type = new URLSearchParams(location.search).get('type');
-  if (type && form.type.querySelector(`option[value="${CSS.escape(type)}"]`)) form.type.value = type;
+<script define:vars={{ phone: contact.phoneIntl, email: contact.email, svcMap }}>
+  const form = document.getElementById('devis');
+  const steps = [...form.querySelectorAll('.step')];
+  const prog = form.querySelector('.prog');
+  const progItems = [...prog.querySelectorAll('li')];
+  const navSteps = form.querySelector('.nav-steps');
+  const prevBtn = form.querySelector('[data-prev]');
+  const nextBtn = form.querySelector('[data-next]');
+  const done = document.getElementById('done');
+  const waBtn = document.getElementById('send-wa');
+  let current = 0;
+
+  // Pré-sélection depuis /services (?type=biostatistique) ou /contact?besoin=analyse
+  const params = new URLSearchParams(location.search);
+  const key = svcMap[params.get('type')] || params.get('besoin');
+  const pre = key && form.querySelector(`input[name="besoin"][data-key="${CSS.escape(key)}"]`);
+  if (pre) pre.checked = true;
+
+  const show = (el, on) => { el.hidden = !on; };
+  const val = (name) => (form.elements[name]?.value || '').trim();
+
+  // Validation d'une étape : renvoie le premier champ en erreur, ou null
+  const checks = {
+    1: () => {
+      const ok = !!form.querySelector('input[name="besoin"]:checked');
+      show(document.getElementById('err-besoin'), !ok);
+      return ok ? null : form.querySelector('input[name="besoin"]');
+    },
+    2: () => {
+      const ok = !!val('description');
+      show(document.getElementById('err-desc'), !ok);
+      form.description.setAttribute('aria-invalid', String(!ok));
+      return ok ? null : form.description;
+    },
+    3: () => {
+      let first = null;
+      const nomOk = !!val('nom');
+      show(document.getElementById('err-nom'), !nomOk);
+      form.nom.setAttribute('aria-invalid', String(!nomOk));
+      if (!nomOk) first = form.nom;
+      const mail = val('email');
+      const mailOk = !mail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+      show(document.getElementById('err-mail'), !mailOk);
+      form.email.setAttribute('aria-invalid', String(!mailOk));
+      if (!mailOk && !first) first = form.email;
+      const joindreOk = !!(val('telephone') || mail);
+      show(document.getElementById('err-joindre'), !joindreOk);
+      if (!joindreOk && !first) first = form.telephone;
+      return first;
+    },
+  };
+
+  const goTo = (i, focus = true) => {
+    current = i;
+    steps.forEach((s, k) => { s.hidden = k !== i; });
+    progItems.forEach((li, k) => {
+      li.classList.toggle('is-done', k < i);
+      if (k === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    prevBtn.hidden = i === 0;
+    nextBtn.hidden = i === steps.length - 1;
+    navSteps.hidden = false;
+    if (focus) steps[i].querySelector('legend').focus();
+  };
+
+  // Mode « une étape à la fois » activé seulement avec JavaScript
+  prog.hidden = false;
+  steps.forEach((s) => s.querySelector('legend').setAttribute('tabindex', '-1'));
+  goTo(0, false);
+
+  nextBtn.addEventListener('click', () => {
+    const bad = checks[current + 1]();
+    if (bad) { bad.focus(); return; }
+    goTo(current + 1);
+  });
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+
+  const validateAll = () => {
+    for (let k = 1; k <= 3; k++) {
+      const bad = checks[k]();
+      if (bad) { goTo(k - 1, false); bad.focus(); return false; }
+    }
+    return true;
+  };
+
+  const message = () => {
+    const lines = ['Bonjour CEBI Stats,', '', 'Je voudrais un devis.', ''];
+    const add = (label, v) => { if (v) lines.push(`${label} : ${v}`); };
+    add('Besoin', form.querySelector('input[name="besoin"]:checked')?.value);
+    add('Type d’étude', val('type_etude'));
+    add('État des données', val('etat_donnees'));
+    const d = val('date_limite');
+    add('Date de dépôt ou de soutenance', d && new Date(d + 'T00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
+    lines.push('', 'Projet :', val('description'), '');
+    add('Nom', val('nom'));
+    add('Téléphone / WhatsApp', val('telephone'));
+    add('E-mail', val('email'));
+    return lines.join('\n');
+  };
+
+  const finish = (canal) => {
+    done.querySelector('[data-canal]').textContent = canal;
+    steps.forEach((s) => { s.hidden = true; });
+    navSteps.hidden = true;
+    prog.hidden = true;
+    done.hidden = false;
+    done.focus();
+  };
+
+  // Le champ piège est rempli par les robots, jamais par une personne
+  const isBot = () => !!val('site_web');
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const via = e.submitter?.dataset.via || 'wa';
-    const nom = form.nom.value.trim(), msg = form.message.value.trim();
-    if (!nom || !msg) { err.hidden = false; (nom ? form.message : form.nom).focus(); return; }
-    err.hidden = true;
-    const typeLabel = form.type.options[form.type.selectedIndex].text;
-    const tel = form.tel.value.trim(), ech = form.echeance.value.trim();
-    const lines = ['Bonjour CEBI Stats,', '', `Nom : ${nom}`];
-    if (tel) lines.push(`Téléphone : ${tel}`);
-    lines.push(`Projet : ${typeLabel}`);
-    if (ech) lines.push(`Échéance : ${ech}`);
-    lines.push('', msg);
-    const text = lines.join('\n');
-    if (via === 'mail') {
-      location.href = `mailto:${email}?subject=${encodeURIComponent('Demande de devis : ' + typeLabel)}&body=${encodeURIComponent(text)}`;
-    } else {
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    }
+    if (isBot() || !validateAll()) return;
+    const besoin = form.querySelector('input[name="besoin"]:checked').value;
+    location.href = `mailto:${email}?subject=${encodeURIComponent('Demande de devis : ' + besoin)}&body=${encodeURIComponent(message())}`;
+    finish('votre messagerie');
+  });
+
+  waBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (isBot() || !validateAll()) return;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
+    finish('WhatsApp');
   });
 </script>
 
 <style>
   .contact { display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: start; }
-  .form { display: grid; gap: 18px; padding: clamp(22px, 4vw, 36px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .form { display: grid; gap: 24px; padding: clamp(22px, 4vw, 36px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
   .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .form__err { margin: 0; color: #b42318; font-weight: 500; font-size: .95rem; }
-  .form__note { margin: 0; font-size: .85rem; color: var(--muted); }
+  .form__note { margin: 0; font-size: .87rem; color: var(--muted); }
+
+  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: p; }
+  .prog li { counter-increment: p; font-size: .88rem; font-weight: 600; color: var(--muted); padding-top: 10px; border-top: 4px solid var(--line); }
+  .prog li::before { content: counter(p) '. '; }
+  .prog li.is-done { border-top-color: var(--teal); color: var(--teal-700); }
+  .prog li[aria-current='step'] { border-top-color: var(--navy); color: var(--ink); }
+
+  .step { border: 0; margin: 0; padding: 0; display: grid; gap: 18px; min-width: 0; }
+  .step + .step { border-top: 1px solid var(--line); padding-top: 24px; }
+  .step[hidden] { display: none; }
+  :global(.js) .step + .step { border-top: 0; padding-top: 0; }
+  legend { padding: 0; font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: 1.4rem; color: var(--ink); margin-bottom: 4px; }
+  legend:focus { outline: none; }
+  legend:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+  .step__n { display: block; font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--teal-700); margin-bottom: 4px; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; font-size: .97rem; color: var(--ink); }
+  .choice input { margin: 3px 0 0; accent-color: var(--navy); width: 18px; height: 18px; flex: none; }
+  .choice:has(input:checked) { border-color: var(--navy); background: #eef3f8; }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  .req, .opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  .err { margin: 0; color: #b42318; font-weight: 600; font-size: .92rem; }
+  [aria-invalid='true'] { border-color: #b42318 !important; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .send { display: flex; flex-wrap: wrap; gap: 12px; }
+  .nav-steps { display: flex; justify-content: space-between; gap: 12px; }
+  .nav-steps [data-next] { margin-left: auto; }
+  .nav-steps[hidden], .nav-steps button[hidden] { display: none; }
+
+  .done { padding: 24px; border-radius: var(--radius); background: var(--teal-50); }
+  .done:focus { outline: none; }
+  .done p { margin: 0 0 8px; }
+  .done__t { font-family: var(--display); font-stretch: 104%; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+
   .coords { display: grid; gap: 10px; }
   .coord { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--text); }
   a.coord:hover { border-color: var(--navy); color: var(--text); }
@@ -113,6 +330,11 @@ import { contact, services, whatsapp } from '../data/site.js';
   .coords__tip { padding: 20px; border-radius: var(--radius); background: var(--teal-50); font-size: .93rem; margin-top: 6px; }
   .coords__tip p { margin: 0 0 6px; }
   .coords__tip ul { margin: 0; padding-left: 1.1em; }
+  .coords__tip .coords__price { margin: 10px 0 0; }
   @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .form__row { grid-template-columns: 1fr; } .form .btn { flex: 1 1 100%; } }
+  @media (max-width: 560px) {
+    .form__row, .choices { grid-template-columns: 1fr; }
+    .prog li { font-size: .78rem; }
+    .send .btn { flex: 1 1 100%; }
+  }
 </style>
