@@ -48,8 +48,13 @@ const toucher = (id) => q('UPDATE projets SET maj_le = now() WHERE id = $1', [id
 /** Crée un projet ; renvoie la référence et le code en clair (lisible une seule fois). */
 export async function creerProjet({ prestation, livraison, nom, email }) {
   const annee = new Date().getFullYear();
-  const [{ n }] = await q(`SELECT COALESCE(MAX(CAST(split_part(ref, '-', 3) AS INTEGER)), 0) AS n FROM projets WHERE ref LIKE $1`, [`CEBI-${annee}-%`]);
-  const ref = formaterReference(annee, Number(n) + 1);
+  // Incrément atomique : deux créations simultanées ne peuvent pas obtenir le même numéro,
+  // et un numéro n'est jamais réattribué après la suppression d'un projet.
+  const [{ n }] = await q(
+    `INSERT INTO compteurs (annee, n) VALUES ($1, 1) ON CONFLICT (annee) DO UPDATE SET n = compteurs.n + 1 RETURNING n`,
+    [annee],
+  );
+  const ref = formaterReference(annee, Number(n));
   const code = genererCode();
   const [{ id }] = await q(
     `INSERT INTO projets (ref, prestation, livraison, client_nom, client_email, code_hash) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

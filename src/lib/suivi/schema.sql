@@ -56,5 +56,11 @@ CREATE TABLE IF NOT EXISTS essais (
   maj_le  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Compteur des références par année : jamais réutilisé, même après suppression d'un projet
+CREATE TABLE IF NOT EXISTS compteurs (
+  annee INTEGER PRIMARY KEY,
+  n     INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS projets_livraison ON projets (livraison);
 CREATE INDEX IF NOT EXISTS projets_cloture ON projets (cloture);

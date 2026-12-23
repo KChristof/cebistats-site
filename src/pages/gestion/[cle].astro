@@ -6,6 +6,7 @@ export const prerender = false;
 
 import Base from '../../layouts/Base.astro';
 import { tarifs } from '../../data/site.js';
+import { introuvable } from '../../lib/suivi/introuvable.js';
 import {
   lireProjet, listerProjets, creerProjet, changerEtape, masquerEtape, definirAttente,
   ajouterMessage, definirOptions, nouveauCode, archiver, supprimer,
@@ -20,8 +21,8 @@ import {
 
 const enLigne = !!process.env.VERCEL || process.env.NODE_ENV === 'production';
 const CLE = process.env.SUIVI_ADMIN_CLE || (enLigne ? null : 'dev');
-// Adresse inconnue : 404 (Astro affiche alors la page d'erreur du site)
-if (!CLE || Astro.params.cle !== CLE) return new Response(null, { status: 404 });
+// Adresse inconnue : 404
+if (!CLE || Astro.params.cle !== CLE) return introuvable();
 
 // Identifiants : variables d'environnement ; valeurs de développement seulement hors ligne
 const HASH_MDP = process.env.SUIVI_ADMIN_MDP_HASH || (enLigne ? null : hacherMotDePasse('dev-admin'));
