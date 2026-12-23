@@ -78,6 +78,7 @@ const org = {
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
     {Astro.url.pathname === "/" && <script type="application/ld+json" set:html={JSON.stringify(site)} />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
