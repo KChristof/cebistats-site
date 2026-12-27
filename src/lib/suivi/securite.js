@@ -70,9 +70,23 @@ export const clesAdmin = (ip) => [cleEssai('admin', ip)];
 export const ipDe = (request, clientAddress) =>
   request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || 'inconnue';
 
-/** Refuse les envois de formulaire venant d'un autre site. */
+/**
+ * Refuse les envois de formulaire venant d'un autre site.
+ * Sur Vercel, l'adresse vue par la fonction (request.url) peut différer de l'adresse publique :
+ * on compare donc l'hôte de l'en-tête Origin à l'hôte annoncé par Vercel (x-forwarded-host, Host).
+ * Un site tiers ne peut pas modifier ces en-têtes depuis le navigateur d'un visiteur.
+ */
 export function memeOrigine(request) {
   const origine = request.headers.get('origin');
   if (!origine) return true; // navigateurs anciens : le cookie SameSite=Strict protège déjà
-  return origine === new URL(request.url).origin;
+  let hote;
+  try { hote = new URL(origine).host; } catch { return false; }
+  const hotes = [
+    request.headers.get('x-forwarded-host'),
+    request.headers.get('host'),
+    new URL(request.url).host,
+  ].filter(Boolean).map((h) => h.split(',')[0].trim());
+  const ok = hotes.includes(hote);
+  if (!ok) console.warn('[suivi] origine refusée', { origine, hotes });
+  return ok;
 }

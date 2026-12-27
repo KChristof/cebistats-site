@@ -8,6 +8,9 @@ export default defineConfig({
   // Pages statiques par défaut ; seules /suivi, /gestion/… et /api/suivi/… passent par le serveur
   adapter: vercel(),
   redirects: { '/sitemap.xml': '/sitemap-index.xml' },
+  // Contrôle d'origine fait par le suivi lui-même (src/lib/suivi/securite.js, memeOrigine) :
+  // celui d'Astro compare à l'adresse interne de la fonction et refuse à tort les formulaires sur Vercel.
+  security: { checkOrigin: false },
   integrations: [
     // Adresses sans barre finale, identiques aux balises canonical des pages
     sitemap({
