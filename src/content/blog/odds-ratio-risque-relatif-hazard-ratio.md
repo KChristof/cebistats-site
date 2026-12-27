@@ -59,3 +59,5 @@ Un HR de 0,46 signifie qu’à tout moment du suivi, le taux de décès dans le 
 ## Toujours avec un intervalle de confiance
 
 Une mesure d’association seule ne suffit pas : donnez son intervalle de confiance à 95 %. S’il contient 1, l’association n’est pas statistiquement significative au seuil de 5 %. Un intervalle large (par exemple 1,1 à 9,8) signale un manque de précision, souvent dû à un petit effectif : à mentionner dans les limites.
+
+> Calculez vos mesures avec notre [outil odds ratio et risque relatif](/outils/odds-ratio-risque-relatif) : il choisit l’indicateur selon votre type d’étude et donne l’intervalle de confiance.

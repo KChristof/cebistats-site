@@ -1,0 +1,2 @@
+/** Outil en ligne correspondant à chaque réponse du guide « Quel test choisir ? » */
+export const guideVersOutil = { ttest: 'test-t-student', mw: 'mann-whitney', tpaired: 'test-t-apparie', wilcox: 'wilcoxon', anova: 'anova', kw: 'kruskal-wallis', friedman: 'friedman', chi2: 'chi2', fisher: 'fisher', mcnemar: 'mcnemar', cochran: 'cochran-q', pearson: 'correlation', spearman: 'correlation', km: 'kaplan-meier' };

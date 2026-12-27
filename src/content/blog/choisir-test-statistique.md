@@ -29,4 +29,4 @@ Lorsque vos deux variables sont qualitatives (par exemple l’association entre 
 | Mesures appariées (avant / après) | Test t apparié | Wilcoxon signé |
 | Deux variables qualitatives | Chi-2 (Fisher si effectifs < 5) | |
 
-> Notre [guide interactif « Quel test choisir ? »](/outils#choix-du-test) vous oriente vers le test adapté en quelques questions, avec le code R correspondant.
+> Notre [guide interactif « Quel test choisir ? »](/outils#choix-du-test) vous oriente vers le test adapté en quelques questions, avec le code R correspondant. Vous pouvez ensuite [faire le test en ligne](/outils) avec vos données.

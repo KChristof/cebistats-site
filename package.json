@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/vercel-crons.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:stats": "node scripts/test-stats.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.3.0",
