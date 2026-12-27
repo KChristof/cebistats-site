@@ -58,4 +58,4 @@ Une figure doit pouvoir être comprise seule : titre explicite, axes nommés ave
 
 Les résultats décrivent ce qui a été observé. Les comparaisons avec la littérature, les explications et les limites appartiennent à la discussion.
 
-> Nous livrons les tableaux et figures directement aux normes, avec une section Résultats rédigée et prête à intégrer. [Voir le service biostatistique](/services#biostatistique).
+> Nous livrons les tableaux et figures directement aux normes, avec l’interprétation de chaque résultat. [Voir le service biostatistique](/services#biostatistique).
