@@ -90,6 +90,7 @@ const faqLd = {
     <section aria-labelledby="h-deroule">
       <h2 id="h-deroule">Comment se déroule votre analyse statistique&nbsp;?</h2>
       <ol class="etapes">{etapes.map((x) => <li><strong>{x.t}</strong> {x.p}</li>)}</ol>
+      <p class="suivi-note">Vous suivez l’avancement de votre projet en ligne, étape par étape. <a href="/suivi">Suivre mon projet</a></p>
     </section>
 
     <section aria-labelledby="h-etudes">
@@ -142,6 +143,7 @@ const faqLd = {
   .ticks li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 10px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
   .etapes { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
   .etapes li::marker { font-weight: 700; color: var(--teal-700); }
+  .suivi-note { margin: 18px 0 0; padding: 12px 16px; background: var(--teal-50); border-radius: var(--radius); color: var(--ink); }
   .etudes { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--ink); }
   .etudes li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; }
   .etudes span { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); margin-top: 2px; }
