@@ -110,12 +110,25 @@ const donnees = JSON.stringify({ slug: o.slug, saisie: o.saisie, options: o.opti
   .calc :global(.resume) { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: end; }
   .calc :global(.champs) { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
   .calc :global(.reglages) { display: grid; gap: 14px; margin-top: 18px; }
-  .calc :global(.cadre) { overflow-x: auto; }
-  .calc :global(.grille) { border-collapse: separate; border-spacing: 6px; margin: -6px; width: 100%; }
+  /* La marge négative compense l'espacement des cases ; placée sur le cadre, elle n'ajoute pas de barre de défilement. */
+  .calc :global(.cadre) { overflow-x: auto; margin: -6px; }
+  .calc :global(.grille) { border-collapse: separate; border-spacing: 6px; width: 100%; }
   .calc :global(.grille th) { font-size: .92rem; font-weight: 600; text-align: left; color: var(--ink); min-width: 92px; }
   .calc :global(.grille thead th) { vertical-align: bottom; }
   .calc :global(.grille td input) { min-width: 64px; text-align: right; }
   .calc :global(.grille th input) { font-weight: 600; background: var(--bg); padding: 10px 8px; font-size: .92rem; }
+  /* Chaque case prend la largeur de son contenu : les noms restent lisibles en entier sur téléphone. */
+  .calc :global(.grille input[type='text']) { width: auto; min-width: 100%; field-sizing: content; }
+  .calc :global(.grille td input[type='text']) { min-width: max(100%, 56px); }
+  .calc :global(.grille th:has(input)) { min-width: 0; }
+  @media (max-width: 480px) {
+    .calc :global(.cadre) { margin: -3px; }
+    .calc :global(.grille) { border-spacing: 3px; }
+    .calc :global(.grille th) { min-width: 80px; }
+    .calc :global(.grille input[type='text']) { padding: 8px 5px; }
+    .calc :global(.grille th input[type='text']) { font-size: .86rem; }
+    .calc :global(.grille td input[type='text']) { min-width: max(100%, 48px); }
+  }
 
   .calc :global(.vide) { color: var(--muted); padding: 40px 0; text-align: center; }
   .calc :global(.souci) { margin: 0; padding: 16px 18px; border-radius: 8px; background: #fdecea; color: #8f1d14; font-weight: 500; }
