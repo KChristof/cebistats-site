@@ -159,7 +159,9 @@ const flashTextes = {
   message: 'Message publié sur la page du client.', options: 'Options enregistrées.', mail: '', ouverture: '',
   archive: 'Projet archivé.', desarchive: 'Projet désarchivé.', supprime: 'Projet supprimé.',
 };
-const dernierEchec = projet?.emails?.find((e) => e.statut === 'échec');
+// Alerte seulement si le dernier e-mail envoyé a échoué (un envoi réussi ensuite la fait disparaître)
+const dernierEchec = projet?.emails?.[0]?.statut === 'échec' ? projet.emails[0] : null;
+const raison = (e) => (e?.erreur ? ` (${e.erreur.replace(/[.\s]+$/, '')})` : '');
 ---
 <Base title="Administration du suivi" description="Administration du suivi de projet." noindex>
   <div class="wrap ad">
@@ -287,7 +289,7 @@ const dernierEchec = projet?.emails?.find((e) => e.statut === 'échec');
           {projet ? (
             <div class="detail">
               {dernierEchec && (
-                <p class="alerte" role="alert">L’e-mail « {dernierEchec.objet} » du {dHeure(dernierEchec.date)} n’a pas pu être envoyé{dernierEchec.erreur ? ` (${dernierEchec.erreur})` : ''}. L’étape est bien enregistrée.</p>
+                <p class="alerte" role="alert">L’e-mail « {dernierEchec.objet} » du {dHeure(dernierEchec.date)} n’a pas pu être envoyé{raison(dernierEchec)}. {dernierEchec.type === 'etape' ? 'L’étape est bien enregistrée.' : 'Le projet est bien enregistré : générez un nouveau code pour renvoyer l’e-mail d’ouverture.'}</p>
               )}
               {(ok === 'avance' || ok === 'mail' || ok === 'ouverture') && url.searchParams.get('p') === projet.ref && (
                 <div class="flash" role="status">
