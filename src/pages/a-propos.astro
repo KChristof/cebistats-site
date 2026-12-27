@@ -4,10 +4,10 @@ import PageHead from '../components/PageHead.astro';
 import { tools } from '../data/site.js';
 
 const values = [
-  { t: 'Rigueur', p: 'Chaque méthode est choisie pour une raison, vérifiée et documentée. Pas de test « parce que tout le monde fait comme ça ».' },
-  { t: 'Pédagogie', p: 'Vous devez comprendre vos résultats pour les défendre. Nous expliquons, en langage clair, ce que disent vos chiffres et leurs limites.' },
-  { t: 'Confidentialité', p: 'Vos données ne servent qu’à votre projet. Elles ne sont jamais partagées et sont supprimées à votre demande.' },
-  { t: 'Délais tenus', p: 'Le calendrier est fixé dès le devis, en fonction de votre date de dépôt ou de soutenance.' },
+  { t: 'Méthode justifiée', p: 'Chaque méthode est choisie pour une raison, vérifiée et documentée. Pas de test « parce que tout le monde fait comme ça ».' },
+  { t: 'Résultats expliqués', p: 'Vous devez comprendre vos résultats pour les défendre. Nous expliquons, en langage clair, ce que disent vos chiffres et leurs limites.' },
+  { t: 'Données protégées', p: 'Vos données ne servent qu’à votre projet. Elles ne sont jamais partagées et sont supprimées à votre demande.' },
+  { t: 'Date fixée au devis', p: 'Le calendrier est fixé dès le devis, en fonction de votre date de dépôt ou de soutenance.' },
 ];
 const skills = [
   ['Biostatistique et épidémiologie', 'Plans d’analyse, modèles de régression, analyse de survie, études transversales, cas-témoins et de cohorte.'],
@@ -27,8 +27,8 @@ const skills = [
     <div class="prose">
       <p class="story__lead">Beaucoup de thèses prennent du retard au moment de l’analyse statistique. CEBI Stats aide leurs auteurs à franchir cette étape.</p>
       <p>Les analyses sont réalisées par un ingénieur statisticien.</p>
-      <p>Le cabinet réunit des compétences en biostatistique, en épidémiologie, en gestion de données et en développement informatique. Cette combinaison nous permet de couvrir toute la chaîne : la conception du formulaire de collecte, le contrôle de la qualité des données, l’analyse statistique, puis la restitution sous forme de rapport ou de tableau de bord.</p>
-      <p>Nous proposons aussi des formations et l’installation de vos outils de travail, parce que l’autonomie de nos clients fait partie de leur réussite. Et lorsque votre structure ou votre projet a besoin d’une présence en ligne, nous concevons votre site internet, du cahier des charges à l’hébergement.</p>
+      <p>Le cabinet travaille en biostatistique, en épidémiologie, en gestion de données et en développement informatique. Cette combinaison nous permet de couvrir toute la chaîne : la conception du formulaire de collecte, le contrôle de la qualité des données, l’analyse statistique, puis la restitution sous forme de rapport ou de tableau de bord.</p>
+      <p>Nous proposons aussi des formations et l’installation de vos logiciels. Et lorsque votre structure ou votre projet a besoin d’une présence en ligne, nous concevons votre site internet, du cahier des charges à l’hébergement.</p>
     </div>
     <aside class="skills">
       {skills.map(([t, p]) => (<div><h3>{t}</h3><p>{p}</p></div>))}
