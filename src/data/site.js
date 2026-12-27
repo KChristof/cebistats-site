@@ -42,7 +42,7 @@ export const services = [
     ],
     deliverables: [
       'Rapport d’analyse interprété',
-      'Section « Résultats » prête à intégrer',
+      'Résultats interprétés, à reprendre dans votre texte',
       'Tableaux et figures aux normes de publication',
       'Base de données nettoyée, corrections tracées',
       'En option, sur devis : scripts R, SPSS ou Stata',

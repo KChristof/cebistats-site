@@ -21,12 +21,12 @@ const skills = [
   title="Le cabinet : biostatistique et informatique au service de la santé"
   description="CEBI Stats est né d’un constat : trop de thèses et d’articles sont retardés faute d’une analyse statistique fiable. Notre approche, nos compétences et nos engagements."
 >
-  <PageHead kicker="Le cabinet" title="Un partenaire de décision, pas seulement un prestataire de calculs" />
+  <PageHead kicker="Le cabinet" title="Le cabinet CEBI Stats" />
 
   <section class="wrap story">
     <div class="prose">
-      <p class="story__lead">Vous avez les données. Vous avez l’expertise médicale. Mais l’analyse statistique vous freine. Vous n’êtes pas seul.</p>
-      <p>Trop de thèses et d’articles scientifiques sont retardés parce que leurs auteurs peinent à exploiter leurs propres données. Trop souvent, le recours à des personnes non qualifiées conduit à des résultats erronés, ou rejetés par les jurys. CEBI Stats a été créé pour briser ce cercle.</p>
+      <p class="story__lead">Beaucoup de thèses prennent du retard au moment de l’analyse statistique. CEBI Stats aide leurs auteurs à franchir cette étape.</p>
+      <p>Les analyses sont réalisées par un ingénieur statisticien.</p>
       <p>Le cabinet réunit des compétences en biostatistique, en épidémiologie, en gestion de données et en développement informatique. Cette combinaison nous permet de couvrir toute la chaîne : la conception du formulaire de collecte, le contrôle de la qualité des données, l’analyse statistique, puis la restitution sous forme de rapport ou de tableau de bord.</p>
       <p>Nous proposons aussi des formations et l’installation de vos outils de travail, parce que l’autonomie de nos clients fait partie de leur réussite. Et lorsque votre structure ou votre projet a besoin d’une présence en ligne, nous concevons votre site internet, du cahier des charges à l’hébergement.</p>
     </div>
@@ -40,7 +40,7 @@ const skills = [
       <h2 class="h">Nos engagements</h2>
       <div class="vals">
         {values.map((v, i) => (
-          <div data-reveal style={`transition-delay:${i * 70}ms`}>
+          <div>
             <h3>{v.t}</h3>
             <p>{v.p}</p>
           </div>

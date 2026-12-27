@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import HeroBench from '../components/HeroBench.astro';
-import Pipeline from '../components/Pipeline.astro';
+import Scene3D from '../components/Scene3D.astro';
+import AvantApres from '../components/AvantApres.astro';
 import DemoDashboard from '../components/DemoDashboard.astro';
 import TarifsTable from '../components/TarifsTable.astro';
 import Temoignages from '../components/Temoignages.astro';
@@ -17,7 +17,6 @@ const attentes = [
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const fmtDate = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const topics = projects.map((p) => p.title);
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -46,21 +45,10 @@ const faqLd = {
         <p class="hero__note">Premier échange gratuit · Prix affichés · Données confidentielles</p>
       </div>
       <div class="hero__bench">
-        <HeroBench />
+        <Scene3D />
       </div>
     </div>
   </section>
-
-  <!-- Bandeau des sujets étudiés -->
-  <div class="ticker" aria-label="Quelques sujets d’études">
-    <div class="ticker__track">
-      {[0, 1].map((k) => (
-        <ul aria-hidden={k === 1 ? 'true' : undefined}>
-          {topics.map((t) => <li>{t}</li>)}
-        </ul>
-      ))}
-    </div>
-  </div>
 
   <!-- Engagements -->
   <section class="section section--white att" aria-labelledby="att-titre">
@@ -69,7 +57,6 @@ const faqLd = {
       <ol class="att__list">
         {attentes.map((a, i) => (
           <li>
-            <span class="att__n" aria-hidden="true">{i + 1}</span>
             <h3>{a.t}</h3>
             <p>{a.p}</p>
           </li>
@@ -83,7 +70,7 @@ const faqLd = {
   <section class="section svc" id="services">
     <div class="wrap">
       <div class="svc__head">
-        <h2>Cinq métiers, de la donnée à la mise en ligne</h2>
+        <h2>Nos services</h2>
         <p class="lead">Vous pouvez nous confier une étape précise ou tout le projet, du formulaire au rapport.</p>
       </div>
       <div class="svc__grid" data-svc>
@@ -111,7 +98,7 @@ const faqLd = {
     </div>
   </section>
 
-  <Pipeline />
+  <AvantApres />
 
   <!-- Tableaux de bord -->
   <section class="section section--navy dashsec">
@@ -119,7 +106,7 @@ const faqLd = {
       <div class="dashsec__head">
         <div>
           <p class="kicker">Tableaux de bord interactifs</p>
-          <h2>Vos indicateurs à jour, sans ressaisie</h2>
+          <h2>Des tableaux de bord branchés sur vos données</h2>
         </div>
         <p class="lead">Nous construisons des applications de suivi branchées sur vos sources (KoboToolbox, DHIS2, bases SQL, Excel). Essayez les filtres ci-dessous.</p>
       </div>
@@ -144,7 +131,7 @@ const faqLd = {
       </div>
       <ol class="work">
         {projects.slice(0, 6).map((p) => (
-          <li data-reveal>
+          <li>
             <span class="work__dom">{p.domain}</span>
             <span class="work__title">{p.title}{p.place && <small>{p.place}</small>}</span>
             <span class="work__m">{p.methods.join(' · ')}</span>
@@ -160,12 +147,12 @@ const faqLd = {
     <div class="wrap how">
       <div class="how__intro">
         <h2>Comment se passe une collaboration</h2>
-        <p class="lead">Pas de boîte noire : vous savez ce qui est fait, pourquoi, et quand vous recevez la suite.</p>
+        <p class="lead">Avant de commencer, vous connaissez la méthode, le prix et la date de remise.</p>
         <a class="btn btn--wa" href={whatsapp('Bonjour CEBI Stats, je voudrais présenter mon projet :')} target="_blank" rel="noopener">Présenter mon projet sur WhatsApp</a>
       </div>
       <ol class="how__steps">
         {steps.map((s, i) => (
-          <li data-reveal style={`transition-delay:${i * 80}ms`}>
+          <li>
             <span class="how__n">{i + 1}</span>
             <div><h3>{s.title}</h3><p>{s.text}</p></div>
           </li>
@@ -220,7 +207,7 @@ const faqLd = {
   <section class="section section--white prix" aria-labelledby="prix-titre">
     <div class="wrap">
       <div class="work__head">
-        <h2 id="prix-titre">Des prix clairs dès le départ</h2>
+        <h2 id="prix-titre">Nos tarifs</h2>
         <a class="more" href="/tarifs">Toutes les prestations →</a>
       </div>
       <TarifsTable limit={6} />
@@ -284,16 +271,6 @@ const faqLd = {
   .hero__note { margin: 22px 0 0; font-size: .9rem; color: var(--muted); }
   @keyframes up { from { opacity: 0; transform: translateY(10px); } }
 
-  /* Bandeau */
-  .ticker { background: var(--navy); color: #cfe0ec; overflow: hidden; padding: 16px 0; }
-  .ticker__track { display: flex; width: max-content; animation: scroll 70s linear infinite; }
-  .ticker:hover .ticker__track { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
-  .ticker ul { display: flex; list-style: none; margin: 0; padding: 0; }
-  .ticker li { white-space: nowrap; padding: 0 28px; font-weight: 500; position: relative; }
-  .ticker li::after { content: ''; position: absolute; right: -3px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); transform: translateY(-50%); }
-  @keyframes scroll { to { transform: translateX(-50%); } }
-
   /* Services */
   .svc__head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-bottom: 48px; }
   .svc__head h2 { margin: 0; max-width: 16ch; }
@@ -341,7 +318,6 @@ const faqLd = {
   .att h2 { max-width: 20ch; }
   .att__list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
   .att__list li { border-top: 1px solid var(--ink); padding-top: 20px; }
-  .att__n { display: block; font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: 2rem; line-height: 1; color: var(--teal); margin-bottom: 14px; }
   .att__list h3 { font-size: 1.15rem; margin-bottom: 8px; }
   .att__list p { margin: 0; color: var(--muted); font-size: .97rem; }
   .att__more { margin: 32px 0 0; }

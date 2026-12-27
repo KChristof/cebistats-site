@@ -1,0 +1,98 @@
+---
+// Avant / après : une base de terrain et la même base prête pour l'analyse, avec le journal des
+// corrections. Exemple fixe, sans animation, lisible par les lecteurs d'écran. Données simulées.
+const colonnes = ['id', 'âge', 'sexe', 'poids', 'issue'];
+
+// c : classe de la cellule (bad = anomalie, ok = corrigée, na = laissée manquante)
+const brute = [
+  { cells: ['0412', '34', 'F', '61', 'guéri'] },
+  { cells: ['0413', ['345', 'bad'], 'féminin', '58', 'Guéri'] },
+  { cells: ['0413', '345', 'féminin', '58', 'Guéri'], dup: true },
+  { cells: ['0414', '51', ['2', 'bad'], ['', 'bad'], 'décédé'] },
+  { cells: ['0415', '28', 'M', ['6,8', 'bad'], 'gueri'] },
+  { cells: ['0416', '47', 'm', '74', ['?', 'bad']] },
+];
+const propre = [
+  { cells: ['0412', '34', 'F', '61', 'Guérison'] },
+  { cells: ['0413', ['34', 'ok'], ['F', 'ok'], '58', ['Guérison', 'ok']] },
+  { cells: ['0414', '51', ['F', 'ok'], ['NA', 'na'], 'Décès'] },
+  { cells: ['0415', '28', 'M', ['68', 'ok'], ['Guérison', 'ok']] },
+  { cells: ['0416', '47', ['M', 'ok'], '74', ['NA', 'na']] },
+];
+const journal = [
+  ['0413, âge', '345 → 34, corrigé après retour à la fiche'],
+  ['0415, poids', '6,8 → 68, corrigé après retour à la fiche'],
+  ['0414, sexe', '2 → F, selon le dictionnaire des variables'],
+  ['0414, poids, et 0416, issue', 'laissés manquants (NA), information introuvable'],
+  ['0413', 'doublon retiré'],
+];
+const cell = (c) => (Array.isArray(c) ? { v: c[0], cls: c[1] } : { v: c, cls: undefined });
+---
+<section class="section aa" aria-labelledby="aa-titre">
+  <div class="wrap">
+    <h2 id="aa-titre">Ce que devient votre base entre nos mains</h2>
+    <p class="aa__note">Exemple, données simulées.</p>
+
+    <div class="aa__grid">
+      <figure class="aa__fig">
+        <table>
+          <caption><span class="aa__fichier">base_terrain_v3_FINAL(2).xlsx</span> <span class="aa__etat aa__etat--bad">Avant : 5 anomalies, 1 doublon</span></caption>
+          <thead><tr>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {brute.map((r) => (
+              <tr class={r.dup ? 'dup' : undefined}>
+                {r.cells.map((c) => { const { v, cls } = cell(c); return <td class={cls}>{v === '' ? <span class="visually-hidden">vide</span> : v}</td>; })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </figure>
+
+      <figure class="aa__fig">
+        <table>
+          <caption><span class="aa__fichier">base_analyse.csv</span> <span class="aa__etat aa__etat--ok">Après : prête pour l’analyse</span></caption>
+          <thead><tr>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {propre.map((r) => (
+              <tr>{r.cells.map((c) => { const { v, cls } = cell(c); return <td class={cls}>{v}</td>; })}</tr>
+            ))}
+          </tbody>
+        </table>
+
+        <figcaption class="aa__journal">
+          <p class="aa__journal-t">Journal des corrections</p>
+          <ul>{journal.map(([q, quoi]) => <li><strong>{q}</strong> : {quoi}</li>)}</ul>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .aa h2 { margin-bottom: 8px; }
+  .aa__note { color: var(--muted); font-size: .92rem; margin: 0 0 28px; }
+  .aa__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .aa__fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 20px 16px; min-width: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+  /* La légende reste une vraie légende de tableau : en flex, elle deviendrait une cellule. */
+  caption { text-align: left; margin-bottom: 12px; line-height: 1.6; }
+  .aa__fichier { font-weight: 600; color: var(--ink); font-size: .92rem; margin-right: 12px; overflow-wrap: anywhere; }
+  .aa__etat { display: inline-block; font-size: .85rem; font-weight: 600; }
+  .aa__etat--bad { color: #b42318; }
+  .aa__etat--ok { color: var(--teal-700); }
+  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: .5em .4em; font-size: .88rem; }
+  td { padding: .55em .4em; border-bottom: 1px solid #edf1f4; color: var(--text); }
+  td.bad { background: #fde8e4; color: #b42318; font-weight: 600; box-shadow: inset 0 0 0 1px #f4b3a8; }
+  tr.dup td { background: #fff5e6; color: #a15c07; text-decoration: line-through; }
+  td.ok { background: var(--teal-50); color: var(--teal-700); font-weight: 600; }
+  td.na { color: var(--muted); font-style: italic; }
+
+  .aa__journal { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .92rem; }
+  .aa__journal-t { font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+  .aa__journal ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+  .aa__journal strong { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 860px) { .aa__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .aa__fig { padding: 14px 12px 12px; } table { font-size: .85rem; } td, th { padding: .5em .3em; } }
+</style>

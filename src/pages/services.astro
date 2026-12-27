@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import HeroBench from '../components/HeroBench.astro';
 import { services, whatsapp } from '../data/site.js';
 ---
 <Base
@@ -34,6 +35,7 @@ import { services, whatsapp } from '../data/site.js';
               <p class="svc__aud"><strong>Pour&nbsp;:</strong> {s.audience}</p>
             </div>
           </div>
+          {s.id === 'biostatistique' && <div class="svc__demo"><HeroBench /></div>}
           <div class="btn-row">
             <a class="btn btn--line" href={`/contact?type=${s.id}`}>Devis pour ce service</a>
             {s.id === 'tableaux-de-bord' && <a class="more" href="/tableaux-de-bord">Voir la démonstration →</a>}
@@ -59,6 +61,7 @@ import { services, whatsapp } from '../data/site.js';
   .svc { padding-bottom: 64px; margin-bottom: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
   .svc__verb { font-weight: 600; color: var(--teal-700); margin-bottom: 6px; }
   .svc__lead { font-size: 1.2rem; color: var(--ink); max-width: 58ch; margin-bottom: 32px; }
+  .svc__demo { max-width: 640px; margin: 0 0 28px; }
   .svc__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 28px; }
   .svc__cols h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
   .ticks { list-style: none; margin: 0; padding: 0; }

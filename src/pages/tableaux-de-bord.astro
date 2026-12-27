@@ -36,7 +36,7 @@ const steps = [
       <h2 class="h">Pour quoi faire&nbsp;?</h2>
       <div class="uses">
         {uses.map((u) => (
-          <div data-reveal>
+          <div>
             <h3>{u.t}</h3>
             <p>{u.p}</p>
           </div>
@@ -61,7 +61,7 @@ const steps = [
       <h2 class="h">Comment nous travaillons</h2>
       <ol class="flow">
         {steps.map(([t, p], i) => (
-          <li data-reveal style={`transition-delay:${i * 80}ms`}><span>{i + 1}</span><h3>{t}</h3><p>{p}</p></li>
+          <li><span>{i + 1}</span><h3>{t}</h3><p>{p}</p></li>
         ))}
       </ol>
       <div class="cta">
