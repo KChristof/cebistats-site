@@ -31,7 +31,7 @@ export const services = [
     title: 'Biostatistique',
     tagline: 'Analyser',
     short: 'Tests, régressions, analyse de survie. Des résultats interprétés, prêts pour le manuscrit.',
-    lead: 'Choisir la bonne méthode, l’appliquer correctement, et vous rendre des résultats que vous pouvez défendre devant un jury ou un comité de lecture.',
+    lead: 'Nous choisissons la méthode avec vous et vous rendons des résultats que vous pouvez défendre devant un jury ou un comité de lecture.',
     methods: [
       'Statistiques descriptives et tableaux de résultats',
       'Tests comparatifs : t de Student, ANOVA, Chi-2, Fisher, Mann-Whitney, Kruskal-Wallis',
@@ -54,7 +54,7 @@ export const services = [
     title: 'Collecte & gestion de données',
     tagline: 'Collecter',
     short: 'Formulaires KoboToolbox et ODK, apurement et documentation de vos bases.',
-    lead: 'Une analyse ne vaut que ce que valent les données. Nous concevons des outils de collecte qui évitent les erreurs à la source, et nous remettons en état les bases existantes.',
+    lead: 'Nous concevons des formulaires qui bloquent les erreurs de saisie, et nous remettons en état les bases existantes.',
     methods: [
       'Formulaires XLSForm (KoboToolbox, ODK) avec contrôles de saisie',
       'Sauts conditionnels, champs obligatoires, plages de valeurs',
@@ -76,7 +76,7 @@ export const services = [
     title: 'Tableaux de bord interactifs',
     tagline: 'Piloter',
     short: 'Applications de suivi en ligne, branchées sur vos données, mises à jour sans intervention.',
-    lead: 'Un tableau de bord remplace des dizaines de fichiers Excel envoyés par e-mail. Vos équipes consultent les mêmes chiffres, à jour, filtrés selon leurs besoins.',
+    lead: 'Vos équipes consultent les mêmes chiffres, mis à jour automatiquement, au lieu de s’échanger des fichiers Excel.',
     methods: [
       'Applications R Shiny et tableaux de bord web',
       'Connexion directe à KoboToolbox, DHIS2, bases SQL ou fichiers Excel',
@@ -98,7 +98,7 @@ export const services = [
     title: 'Formation & logiciels',
     tagline: 'Transmettre',
     short: 'Formations sur mesure en R, Stata, SPSS, Excel. Installation et maintenance.',
-    lead: 'L’autonomie de nos clients fait partie du travail. Nos formations partent de vos propres données et de vos besoins réels.',
+    lead: 'Nos formations partent de vos propres données et de vos besoins réels.',
     methods: [
       'Initiation et perfectionnement : R, Stata, SPSS, Epi Info',
       'Excel avancé : tableaux croisés, formules, graphiques',
@@ -118,7 +118,7 @@ export const services = [
     title: 'Conception de sites internet',
     tagline: 'Publier',
     short: 'Sites vitrines, sites de projet ou d’étude, du cahier des charges à l’hébergement.',
-    lead: 'Nous concevons votre site avec vous, de l’expression du besoin à la mise en ligne, et nous vous laissons les moyens de le faire vivre.',
+    lead: 'Nous concevons votre site avec vous, de l’expression du besoin à la mise en ligne, et nous vous montrons comment modifier vos contenus.',
     methods: [
       'Rédaction ou relecture du cahier des charges',
       'Arborescence, maquettes et identité visuelle',

@@ -6,13 +6,13 @@ import { whatsapp } from '../data/site.js';
 
 const uses = [
   { t: 'Suivi d’enquête en temps réel', p: 'Questionnaires reçus par jour, par enquêteur et par site, comparés aux objectifs. Les retards et les anomalies apparaissent avant la fin de la collecte, quand on peut encore agir.' },
-  { t: 'Indicateurs de programme', p: 'Couvertures, taux, tendances mensuelles, comparaison entre zones, alertes quand un seuil est franchi. Une seule version des chiffres pour toute l’équipe.' },
+  { t: 'Indicateurs de programme', p: 'Couvertures, taux, tendances mensuelles, comparaison entre zones, alertes quand un seuil est franchi. Toute l’équipe voit les mêmes chiffres.' },
   { t: 'Qualité des données de routine', p: 'Complétude, promptitude, valeurs aberrantes, incohérences entre indicateurs : les contrôles tournent automatiquement à chaque mise à jour.' },
   { t: 'Analyse statistique en ligne', p: 'Tableaux croisés, tests et graphiques recalculés à la demande, filtrés par sous-groupe, exportables pour les rapports.' },
 ];
 const sources = ['KoboToolbox', 'ODK Central', 'DHIS2', 'PostgreSQL / MySQL', 'Fichiers Excel et CSV', 'Google Sheets'];
 const steps = [
-  ['Cadrage', 'Quelles décisions le tableau de bord doit-il éclairer, et pour qui ? Nous partons des indicateurs, pas des graphiques.'],
+  ['Cadrage', 'Quelles décisions le tableau de bord doit-il éclairer, et pour qui ?'],
   ['Maquette', 'Une première version sur vos vraies données, à commenter avant de finaliser.'],
   ['Mise en ligne', 'Connexion automatique aux sources, accès protégé, hébergement.'],
   ['Prise en main', 'Formation des utilisateurs, guide, puis maintenance si vous le souhaitez.'],

@@ -1,6 +1,6 @@
 ---
 title: "ODK Collect : moderniser votre collecte de données sur le terrain"
-description: "Fini les questionnaires papier et les erreurs de saisie : ODK Collect transforme votre smartphone en outil de collecte professionnel pour les études épidémiologiques."
+description: "Comment ODK Collect remplace le questionnaire papier et réduit les erreurs de saisie dans les études épidémiologiques."
 category: "Outils & méthodes"
 date: 2025-01-10
 readTime: "5 min"
