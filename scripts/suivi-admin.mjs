@@ -6,9 +6,38 @@ import { randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { hacherMotDePasse, base32Encoder } from '../src/lib/suivi/securite-noyau.js';
 
-const rl = createInterface({ input: process.stdin, output: process.stdout });
-const mdp = await rl.question('Mot de passe de l’administration (12 caractères au moins) : ');
-rl.close();
+// Saisie masquée : le mot de passe ne s'affiche pas à l'écran
+async function demanderMasque(question) {
+  if (!process.stdin.isTTY) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const r = await rl.question(question);
+    rl.close();
+    return r;
+  }
+  process.stdout.write(question);
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+  process.stdin.setEncoding('utf8');
+  return new Promise((resolve) => {
+    let saisie = '';
+    const touche = (c) => {
+      if (c === '\r' || c === '\n') {
+        process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off('data', touche);
+        process.stdout.write('\n'); resolve(saisie);
+      } else if (c === '\u0003') { process.stdout.write('\n'); process.exit(1); }       // Ctrl+C
+      else if (c === '\u0008' || c === '\u007f') { if (saisie) { saisie = saisie.slice(0, -1); process.stdout.write('\b \b'); } }
+      else { saisie += c; process.stdout.write('*'.repeat([...c].length)); }
+    };
+    process.stdin.on('data', touche);
+  });
+}
+
+const mdp = await demanderMasque('Mot de passe de l’administration (12 caractères au moins) : ');
+const confirmation = await demanderMasque('Retapez le mot de passe : ');
+if (mdp !== confirmation) {
+  console.error('Les deux saisies ne sont pas identiques. Recommencez.');
+  process.exit(1);
+}
 if (mdp.length < 12) {
   console.error('Mot de passe trop court : 12 caractères au moins.');
   process.exit(1);
