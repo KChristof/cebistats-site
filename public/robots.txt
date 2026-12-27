@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /gestion/
+Disallow: /api/
 
 Sitemap: https://cebistats.com/sitemap-index.xml

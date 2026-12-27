@@ -2,3 +2,10 @@ node_modules/
 dist/
 .astro/
 .vercel/
+
+# Fichiers temporaires de la synchronisation Google Drive
+.tmp.driveupload/
+.env
+.env.*
+!.env.example
+.data/

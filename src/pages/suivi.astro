@@ -1,0 +1,198 @@
+---
+// Page client du suivi. Rendue par le serveur à chaque requête : la référence et le code
+// sont vérifiés côté serveur, la session est un cookie signé lié à une seule référence.
+// Non indexée, sans mesure d'audience. Aucun résultat, aucun thème de recherche, aucun fichier.
+export const prerender = false;
+
+import Base from '../layouts/Base.astro';
+import { lireProjet } from '../lib/suivi/repo.js';
+import { etapesVisibles, phraseEtape } from '../lib/suivi/etapes.js';
+import { normaliserReference, normaliserCode, MESSAGE_ERREUR } from '../lib/suivi/codes.js';
+import { lienWhatsappClient } from '../lib/suivi/messages.js';
+import {
+  codeValide, signer, verifier, optionsCookie, COOKIE_CLIENT, DUREE_CLIENT,
+  bloque, echec, reussite, clesClient, ipDe, memeOrigine,
+} from '../lib/suivi/securite.js';
+
+const { request, cookies, redirect } = Astro;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const TZ = { timeZone: 'Africa/Abidjan' };
+const dateLongue = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { ...TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const dateCourte = (d) => new Date(d.length === 10 ? d + 'T12:00:00Z' : d).toLocaleDateString('fr-FR', { ...TZ, day: 'numeric', month: 'long' });
+
+let erreur = null;
+let indispo = false;
+
+try {
+  if (request.method === 'POST') {
+    if (!memeOrigine(request)) return new Response('Origine refusée.', { status: 403 });
+    const form = await request.formData();
+    if (form.get('action') === 'quitter') {
+      cookies.delete(COOKIE_CLIENT, { path: '/suivi' });
+      return redirect('/suivi', 303);
+    }
+    const ref = normaliserReference(form.get('ref'));
+    const code = normaliserCode(form.get('code'));
+    const cles = clesClient(ipDe(request, Astro.clientAddress), ref || '-');
+    const attente = await bloque(cles);
+    if (attente > 0) {
+      const min = Math.ceil(attente / 60000);
+      erreur = `Trop d’essais. Réessayez dans ${min} minute${min > 1 ? 's' : ''}.`;
+    } else {
+      const p = ref ? await lireProjet(ref) : null;
+      if (p && !p.archive && code && codeValide(code, p.codeHash)) {
+        await reussite(cles);
+        cookies.set(COOKIE_CLIENT, signer({ ref: p.ref, h: p.codeHash.slice(0, 16) }, DUREE_CLIENT), optionsCookie('/suivi', DUREE_CLIENT));
+        return redirect('/suivi', 303);
+      }
+      await echec(cles);
+      erreur = (await bloque(cles)) > 0 ? 'Trop d’essais. Réessayez dans 15 minutes.' : MESSAGE_ERREUR;
+    }
+    Astro.response.status = 401;
+  }
+} catch (e) {
+  console.error('[suivi] connexion', e);
+  indispo = true;
+}
+
+// Session : une référence et l'empreinte du code en cours (un nouveau code annule la session)
+let projet = null;
+if (!indispo) {
+  try {
+    const s = verifier(cookies.get(COOKIE_CLIENT)?.value);
+    if (s) {
+      const p = await lireProjet(s.ref);
+      if (p && !p.archive && p.codeHash.slice(0, 16) === s.h) projet = p;
+      else cookies.delete(COOKIE_CLIENT, { path: '/suivi' });
+    }
+  } catch (e) {
+    console.error('[suivi] lecture', e);
+    indispo = true;
+  }
+}
+
+if (indispo) Astro.response.status = 503;
+const etapes = projet ? etapesVisibles(projet) : [];
+const messages = projet ? projet.messages.slice(0, 5) : [];
+const maintenant = new Date();
+const maj = `${maintenant.toLocaleDateString('fr-FR', { ...TZ, day: 'numeric', month: 'long', year: 'numeric' })} à ${maintenant.toLocaleTimeString('fr-FR', { ...TZ, hour: '2-digit', minute: '2-digit' })}`;
+---
+<Base title="Suivre mon projet" description="Suivez l’avancement de votre projet CEBI Stats avec votre référence et votre code d’accès." noindex>
+  {projet && <meta slot="head" http-equiv="refresh" content="60" />}
+
+  <div class="wrap sv">
+    {indispo && (
+      <p class="err" role="alert">Le suivi est momentanément indisponible. Réessayez dans quelques minutes ou écrivez-nous sur WhatsApp.</p>
+    )}
+
+    {!projet && (
+      <section class="acces" aria-labelledby="acces-titre">
+        <h1 id="acces-titre">Suivre mon projet</h1>
+        <p class="lead">Saisissez la référence et le code d’accès reçus par WhatsApp ou par e-mail.</p>
+        <form method="post" class="acces__form" autocomplete="off">
+          <div class="field">
+            <label for="ref">Référence</label>
+            <input id="ref" name="ref" autocapitalize="characters" spellcheck="false" placeholder="CEBI-2026-001" required maxlength="20" aria-describedby={erreur ? 'acces-err' : undefined} />
+          </div>
+          <div class="field">
+            <label for="code">Code d’accès</label>
+            <input id="code" name="code" autocapitalize="characters" spellcheck="false" required maxlength="14" aria-describedby="code-aide" />
+            <small id="code-aide">10 caractères, lettres et chiffres.</small>
+          </div>
+          {erreur && <p class="err" id="acces-err" role="alert">{erreur}</p>}
+          <button class="btn btn--primary" type="submit">Voir l’avancement</button>
+        </form>
+        <p class="acces__aide">Code perdu&nbsp;? Écrivez-nous sur <a href="https://wa.me/2250152714898" target="_blank" rel="noopener">WhatsApp</a> ou à <a href="mailto:contact@cebistats.com">contact@cebistats.com</a> : nous vous en enverrons un nouveau.</p>
+      </section>
+    )}
+
+    {projet && (
+      <section class="projet" aria-labelledby="p-etape">
+        <div class="projet__top">
+          <p class="projet__ref">{projet.ref} · {projet.prestation}</p>
+          <form method="post"><input type="hidden" name="action" value="quitter" /><button class="btn btn--line btn--sm" type="submit">Quitter</button></form>
+        </div>
+
+        <h1 id="p-etape">{phraseEtape(projet)}</h1>
+        <p class="projet__livraison">Livraison prévue : <strong>{dateLongue(projet.livraison)}</strong></p>
+
+        {projet.attente && (
+          <div class="attente" role="note">
+            <p><strong>En attente de votre part&nbsp;:</strong> {projet.attente}</p>
+          </div>
+        )}
+
+        <h2 class="h3">Les étapes</h2>
+        <ol class="frise">
+          {etapes.map((e) => (
+            <li class={e.statut} aria-current={e.statut === 'en-cours' ? 'step' : undefined}>
+              <span class="frise__n" aria-hidden="true">{e.numero}</span>
+              <span>
+                <span class="frise__t">{e.libelle}</span>
+                <span class="frise__d">
+                  {e.statut === 'faite' ? `terminée le ${dateCourte(e.date)}` : e.statut === 'en-cours' ? (e.date ? `en cours depuis le ${dateCourte(e.date)}` : 'en cours') : 'à venir'}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <h2 class="h3">Nos derniers messages</h2>
+        <ul class="msgs">
+          {messages.length ? messages.map((m) => (
+            <li><time datetime={m.date}>{dateCourte(m.date)}</time><p>{m.texte}</p></li>
+          )) : <li>Aucun message pour le moment.</li>}
+        </ul>
+
+        <div class="projet__wa">
+          <a class="btn btn--wa" href={lienWhatsappClient(projet.ref)} target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+        </div>
+        <p class="projet__maj">Dernière mise à jour le {maj}. La page s’actualise seule toutes les 60 secondes.</p>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .sv { padding-top: clamp(32px, 5vw, 64px); padding-bottom: 96px; max-width: 760px; }
+  .acces h1 { font-size: clamp(2rem, 5vw, 3rem); }
+  .acces__form { display: grid; gap: 18px; max-width: 420px; margin-top: 24px; }
+  .acces__form input { text-transform: uppercase; letter-spacing: .04em; font-family: ui-monospace, Consolas, monospace; }
+  .acces__form input::placeholder { text-transform: none; letter-spacing: 0; }
+  .acces__form .btn { justify-self: start; }
+  .acces__aide { margin-top: 28px; font-size: .92rem; color: var(--muted); }
+  .err { margin: 0; color: #b42318; font-weight: 600; }
+  .sv > .err { margin-bottom: 24px; }
+
+  .projet__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .projet__top form { margin: 0; }
+  .projet__ref { margin: 0; font-weight: 600; color: var(--teal-700); }
+  .btn--sm { padding: 9px 16px; font-size: .9rem; }
+  .projet h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 16px 0 8px; }
+  .projet__livraison { color: var(--muted); }
+  .projet__livraison strong { color: var(--ink); }
+  .attente { margin: 24px 0; padding: 18px 20px; border-left: 4px solid #d9822b; background: #fdf1e4; border-radius: 0 var(--radius) var(--radius) 0; }
+  .attente p { margin: 0; color: var(--ink); }
+  .h3 { font-size: 1.2rem; margin: 36px 0 14px; }
+
+  .frise { list-style: none; padding: 0; margin: 0; }
+  .frise li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 0 0 18px; position: relative; }
+  .frise li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 34px; bottom: 2px; width: 2px; background: var(--line); }
+  .frise li.faite:not(:last-child)::before { background: var(--teal); }
+  .frise__n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; border: 2px solid var(--line); color: var(--muted); background: var(--surface); }
+  .faite .frise__n { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .en-cours .frise__n { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .frise__t { display: block; font-weight: 600; color: var(--ink); padding-top: 6px; }
+  .a-venir .frise__t { color: var(--muted); font-weight: 500; }
+  .frise__d { display: block; font-size: .88rem; color: var(--muted); }
+  .en-cours .frise__d { color: var(--navy); font-weight: 600; }
+
+  .msgs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .msgs li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .msgs time { font-size: .85rem; font-weight: 600; color: var(--teal-700); }
+  .msgs p { margin: 4px 0 0; }
+  .projet__wa { margin-top: 28px; }
+  .projet__maj { margin-top: 20px; font-size: .85rem; color: var(--muted); }
+</style>

@@ -5,11 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/vercel-crons.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "@astrojs/vercel": "^9.0.5",
+    "@neondatabase/serverless": "^1.0.2",
     "astro": "^5.7.0",
-    "@astrojs/sitemap": "^3.3.0"
+    "nodemailer": "^7.0.10"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14"
   }
 }
