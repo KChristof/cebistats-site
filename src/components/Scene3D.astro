@@ -183,6 +183,9 @@ const etats = ['Base brute', 'Base contrôlée', 'Résultat'];
   document.querySelectorAll<HTMLElement>('[data-scene3d]').forEach((bloc) => {
     const eco = (navigator as any).connection?.saveData;
     if (eco) return; // on garde la version 2D
+    // Sans WebGL, on garde la version 2D sans télécharger three (ni erreur dans la console).
+    const essai = document.createElement('canvas');
+    if (!(essai.getContext('webgl2') || essai.getContext('webgl'))) return;
     const quand = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
     new IntersectionObserver(([e], io) => {
       if (!e.isIntersecting) return;
