@@ -1,6 +1,6 @@
 ---
 title: "Analyse de survie : Kaplan-Meier et modèle de Cox expliqués"
-description: "Incontournable en oncologie et en épidémiologie clinique, l’analyse de survie étudie le temps jusqu’à un événement. Les deux méthodes clés expliquées simplement."
+description: "Kaplan-Meier et modèle de Cox : ce que mesure chacun, et comment les lire dans une thèse d’oncologie ou d’épidémiologie."
 category: "Méthodes avancées"
 date: 2025-02-28
 readTime: "8 min"
