@@ -1,0 +1,215 @@
+---
+// Scène 3D de l'accueil : des données en vrac deviennent une base contrôlée, puis deux courbes de survie.
+// Survie en dixièmes, par période. Données simulées.
+const A = [10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8];
+const B = [10, 9, 9, 8, 7, 7, 6, 6, 6, 5, 5, 5];
+const marches = (v: number[]) => v.reduce((d, h, i) => `${d}${i ? 'V' : 'M20,'}${230 - h * 20}H${20 + (i + 1) * 36}`, '');
+const etats = ['Base brute', 'Base contrôlée', 'Résultat'];
+---
+<div class="s3" data-scene3d data-a={A.join()} data-b={B.join()}>
+  <div class="s3__vue" role="img" aria-label="Des cubes en vrac se rangent en base de données, puis forment deux courbes de survie en escalier.">
+    <!-- Version 2D : sans JavaScript, sans WebGL ou en mode économie de données -->
+    <svg class="s3__plan" viewBox="0 0 470 250" aria-hidden="true">
+      <path d="M20,20V230H456" class="s3__axe" />
+      <path d={marches(A)} class="s3__a" /><path d={marches(B)} class="s3__b" />
+      <text x="452" y="60" text-anchor="end">Groupe A</text><text x="452" y="120" text-anchor="end">Groupe B</text>
+    </svg>
+    <span class="s3__nom">Groupe A</span><span class="s3__nom">Groupe B</span>
+  </div>
+  <div class="s3__etats">
+    {etats.map((e, i) => <button type="button" aria-pressed={i === 2 ? 'true' : 'false'}>{e}</button>)}
+  </div>
+  <p class="s3__dit">Les mêmes données, analysées : la survie de deux groupes de patients au fil du temps. Données simulées.</p>
+</div>
+
+<script>
+  const TEXTES = [
+    'Chaque cube est une donnée. En orange, celles qui posent problème.',
+    'Les anomalies ressortent. Nous les vérifions avec vous avant de corriger, et les doublons sont retirés.',
+    'Les mêmes données, analysées : la survie de deux groupes de patients au fil du temps. Données simulées.',
+  ];
+
+  async function lancer(bloc: HTMLElement) {
+    const T = await import('three');
+    const vue = bloc.querySelector<HTMLElement>('.s3__vue')!;
+    const dit = bloc.querySelector<HTMLElement>('.s3__dit')!;
+    const noms = [...bloc.querySelectorAll<HTMLElement>('.s3__nom')];
+    const boutons = [...bloc.querySelectorAll<HTMLButtonElement>('.s3__etats button')];
+    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lire = (s?: string) => (s ?? '').split(',').map(Number);
+
+    const rendu = new T.WebGLRenderer({ antialias: true, alpha: true }); // lève une erreur sans WebGL
+    rendu.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    rendu.shadowMap.enabled = true;
+    rendu.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene();
+    const cam = new T.PerspectiveCamera(26, 1, 1, 200);
+    scene.add(new T.HemisphereLight(0xffffff, 0xc9d6e0, 1.9));
+    const soleil = new T.DirectionalLight(0xffffff, 2.4);
+    soleil.position.set(-10, 20, 13);
+    soleil.castShadow = true;
+    soleil.shadow.mapSize.set(1024, 1024);
+    soleil.shadow.radius = 6;
+    soleil.shadow.normalBias = 0.04;
+    Object.assign(soleil.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
+    scene.add(soleil);
+    const sol = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ color: 0x0b3a63, opacity: 0.24 }));
+    sol.rotation.x = -Math.PI / 2;
+    sol.receiveShadow = true;
+    scene.add(sol);
+
+    // Cube aux arêtes adoucies
+    const c = 0.41;
+    const carre = new T.Shape([[-c, -c], [c, -c], [c, c], [-c, c]].map(([x, y]) => new T.Vector2(x, y)));
+    const forme = new T.ExtrudeGeometry(carre, { depth: 2 * c, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 });
+    forme.translate(0, 0, -c);
+
+    // Tirage fixe : la même scène à chaque visite
+    let graine = 7;
+    const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+
+    type Etape = { p: any; q: any; t: number; c: any };
+    const cubes: { fin: number[] | null; col: number; d: number; e: Etape[] }[] = [];
+    ([[lire(bloc.dataset.a), -1.9, 0x0b3a63], [lire(bloc.dataset.b), 1.9, 0x0e9a9a]] as [number[], number, number][])
+      .forEach(([v, z, col]) => v.forEach((h, x) => {
+        for (let k = 0; k < 2; k++) for (let y = 0; y < h; y++) cubes.push({ fin: [x - 5.5, y + 0.5, z + k - 0.5], col, d: 0, e: [] });
+      }));
+    for (let i = 0; i < 6; i++) cubes.push({ fin: null, col: 0xa9bdcc, d: 0, e: [] }); // doublons, retirés à la fin
+
+    const n = cubes.length;
+    const ordre = cubes.map((_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+    const cols = 24, rangs = Math.ceil(n / cols), pile: Record<string, number> = {}, angle = new T.Euler();
+    ordre.forEach((k, i) => {
+      const cube = cubes[k];
+      const anomalie = !cube.fin || i % 31 === 5;
+      let x = 0, z = 0, h = 1, cle = '';
+      for (let essai = 0; essai < 60; essai++) {
+        const a = alea() * 6.283, r = 6.9 * Math.sqrt(alea());
+        x = Math.cos(a) * r * 1.12; z = Math.sin(a) * r * 0.86;
+        cle = `${Math.round(x / 1.1)}_${Math.round(z / 1.1)}`;
+        h = (pile[cle] ?? 0) + 1;
+        if (h <= Math.max(1, 7.2 - r * 0.95)) break;
+      }
+      pile[cle] = h;
+      const droit = new T.Quaternion(), orange = new T.Color(0xe4572e);
+      const penche = new T.Quaternion().setFromEuler(angle.set((alea() - 0.5) * 0.8, alea() * 6.283, (alea() - 0.5) * 0.8));
+      const plat = new T.Vector3((i % cols - (cols - 1) / 2) * 0.62, anomalie ? 1.5 : 0.3, (Math.floor(i / cols) - (rangs - 1) / 2) * 0.62);
+      cube.e = [
+        { p: new T.Vector3(x, (h - 1) * 0.98 + 0.62, z), q: penche, t: 0.86, c: anomalie ? orange : new T.Color(i % 3 ? 0xb4c5d2 : 0x86a0b4) },
+        { p: plat, q: droit, t: 0.56, c: anomalie ? orange : new T.Color(0xa9bdcc) },
+        { p: cube.fin ? new T.Vector3(...(cube.fin as [number, number, number])) : plat.clone().setY(4), q: droit, t: cube.fin ? 1 : 0, c: new T.Color(cube.col) },
+      ];
+      cube.d = alea() * 0.35 + (cube.fin ? ((cube.fin[0] + 5.5) / 11) * 0.3 : 0);
+    });
+    const masse = new T.InstancedMesh(forme, new T.MeshStandardMaterial({ roughness: 0.6 }), n);
+    masse.castShadow = masse.receiveShadow = true;
+    masse.frustumCulled = false;
+    scene.add(masse);
+
+    const vise = [2.5, 0.4, 4.3], recul = [0.94, 0.86, 1], DUREE = 1900;
+    let de = 0, vers = 0, debut = 0, az = -0.5, azVoulu = -0.5, visible = true, image = 0, minuteur = 0;
+    const P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), M = new T.Matrix4(), K = new T.Color(), L = new T.Vector3();
+    const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+    const placer = (el: HTMLElement, x: number, y: number, z: number) => {
+      L.set(x, y, z).project(cam);
+      el.style.transform = `translate(${((L.x + 1) / 2) * vue.clientWidth}px,${((1 - L.y) / 2) * vue.clientHeight}px) translate(-50%,-100%)`;
+    };
+    const dessiner = (now: number) => {
+      image = 0;
+      const t = calme ? 1 : Math.min(1, (now - debut) / DUREE), w = doux(t);
+      const bouge = Math.abs(azVoulu - az) > 0.001;
+      az += (azVoulu - az) * 0.12;
+      cubes.forEach((cube, i) => {
+        const a = cube.e[de], b = cube.e[vers], u = doux(Math.min(1, Math.max(0, (t - cube.d) / 0.35)));
+        P.lerpVectors(a.p, b.p, u);
+        if (de !== vers) P.y += Math.sin(u * Math.PI) * 2.2;
+        Q.slerpQuaternions(a.q, b.q, u);
+        S.setScalar(Math.max(0.0001, a.t + (b.t - a.t) * u));
+        masse.setMatrixAt(i, M.compose(P, Q, S));
+        masse.setColorAt(i, K.lerpColors(a.c, b.c, u));
+      });
+      masse.instanceMatrix.needsUpdate = true;
+      masse.instanceColor!.needsUpdate = true;
+      const hy = vise[de] + (vise[vers] - vise[de]) * w, hd = recul[de] + (recul[vers] - recul[de]) * w;
+      const D = hd * Math.max(34, 45 / Math.min(cam.aspect, 1.35)), e = 0.46;
+      cam.position.set(Math.sin(az) * Math.cos(e) * D, Math.sin(e) * D + hy, Math.cos(az) * Math.cos(e) * D);
+      cam.lookAt(0, hy, 0);
+      rendu.render(scene, cam);
+      placer(noms[0], 5.5, 8.7, -1.9);
+      placer(noms[1], 7.6, 5.3, 1.9);
+      noms.forEach((el) => { el.style.opacity = t >= 1 && vers === 2 ? '1' : '0'; });
+      if (t < 1 || bouge) demander();
+    };
+    // Une image n'est calculée que si la scène est visible et que quelque chose bouge
+    const demander = () => { if (!image && visible) image = requestAnimationFrame(dessiner); };
+    const dire = (i: number) => {
+      boutons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      dit.textContent = TEXTES[i];
+    };
+    const aller = (i: number) => { de = vers; vers = i; debut = performance.now(); dire(i); demander(); };
+
+    new ResizeObserver(() => {
+      const w = vue.clientWidth, h = vue.clientHeight;
+      rendu.setSize(w, h, false);
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+      demander();
+    }).observe(vue);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; demander(); }).observe(vue);
+
+    // Glisser pour tourner ; le défilement vertical reste libre au doigt
+    let prise: [number, number] | null = null;
+    vue.addEventListener('pointerdown', (e) => { prise = [e.clientX, azVoulu]; vue.setPointerCapture(e.pointerId); });
+    vue.addEventListener('pointermove', (e) => {
+      if (!prise) return;
+      azVoulu = Math.max(-1.15, Math.min(0.75, prise[1] - (e.clientX - prise[0]) * 0.006));
+      demander();
+    });
+    for (const fin of ['pointerup', 'pointercancel']) vue.addEventListener(fin, () => { prise = null; });
+
+    boutons.forEach((b, i) => b.addEventListener('click', () => { clearTimeout(minuteur); if (i !== vers) aller(i); }));
+    vue.prepend(rendu.domElement);
+    bloc.classList.add('est-3d');
+    if (calme) { de = vers = 2; dire(2); }
+    else {
+      dire(0);
+      minuteur = window.setTimeout(() => { aller(1); minuteur = window.setTimeout(() => aller(2), 4200); }, 1500);
+    }
+    demander();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scene3d]').forEach((bloc) => {
+    const eco = (navigator as any).connection?.saveData;
+    if (eco) return; // on garde la version 2D
+    const quand = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      quand(() => lancer(bloc).catch(() => bloc.classList.remove('est-3d')));
+    }).observe(bloc);
+  });
+</script>
+
+<style>
+  .s3__vue { position: relative; height: clamp(300px, 40vw, 500px); touch-action: pan-y; }
+  .est-3d .s3__vue { cursor: grab; }
+  .est-3d .s3__vue:active { cursor: grabbing; }
+  .s3__vue :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .s3__plan { width: 100%; height: 100%; padding: 24px 0; }
+  .est-3d .s3__plan { display: none; }
+  .s3__plan path { fill: none; stroke-width: 4; }
+  .s3__plan .s3__axe { stroke: var(--line); stroke-width: 1.5; }
+  .s3__plan .s3__a { stroke: var(--navy); }
+  .s3__plan .s3__b { stroke: var(--teal); }
+  .s3__plan text { font: 600 13px var(--sans); fill: var(--ink); }
+  .s3__nom { position: absolute; left: 0; top: 0; font-weight: 600; font-size: .92rem; color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .s3__etats { display: none; flex-wrap: wrap; gap: 8px; }
+  .est-3d .s3__etats { display: flex; }
+  .s3__etats button { min-height: 44px; padding: 8px 16px; border: 1.5px solid #8a9dac; border-radius: var(--radius); background: none; color: var(--ink); font: 600 .95rem var(--sans); cursor: pointer; }
+  .s3__etats button:hover { border-color: var(--navy); }
+  .s3__etats button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .s3__dit { margin: 12px 0 0; min-height: 3.2em; font-size: .95rem; color: var(--muted); max-width: 58ch; }
+  @media (max-width: 560px) { .s3__etats { gap: 6px; } .s3__etats button { padding: 8px 10px; font-size: .88rem; } }
+</style>
