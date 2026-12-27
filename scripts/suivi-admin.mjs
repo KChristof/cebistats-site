@@ -6,13 +6,15 @@ import { randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { hacherMotDePasse, base32Encoder } from '../src/lib/suivi/securite-noyau.js';
 
-// Saisie masquée : le mot de passe ne s'affiche pas à l'écran
+// Saisie masquée : le mot de passe ne s'affiche pas à l'écran.
+// Hors terminal (saisie redirigée), lecture ligne par ligne avec une seule interface.
+let lecteur = null;
 async function demanderMasque(question) {
   if (!process.stdin.isTTY) {
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
-    const r = await rl.question(question);
-    rl.close();
-    return r;
+    if (!lecteur) lecteur = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
+    process.stdout.write(question + '\n');
+    const { value } = await lecteur.next();
+    return value ?? '';
   }
   process.stdout.write(question);
   process.stdin.setRawMode(true);
@@ -20,13 +22,17 @@ async function demanderMasque(question) {
   process.stdin.setEncoding('utf8');
   return new Promise((resolve) => {
     let saisie = '';
-    const touche = (c) => {
-      if (c === '\r' || c === '\n') {
-        process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off('data', touche);
-        process.stdout.write('\n'); resolve(saisie);
-      } else if (c === '\u0003') { process.stdout.write('\n'); process.exit(1); }       // Ctrl+C
-      else if (c === '\u0008' || c === '\u007f') { if (saisie) { saisie = saisie.slice(0, -1); process.stdout.write('\b \b'); } }
-      else { saisie += c; process.stdout.write('*'.repeat([...c].length)); }
+    const touche = (morceau) => {
+      // Un collage arrive en un seul bloc : on traite chaque caractère
+      for (const c of morceau) {
+        if (c === '\r' || c === '\n') {
+          process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off('data', touche);
+          process.stdout.write('\n'); resolve(saisie); return;
+        }
+        if (c === '\u0003') { process.stdout.write('\n'); process.exit(1); }            // Ctrl+C
+        if (c === '\u0008' || c === '\u007f') { if (saisie) { saisie = [...saisie].slice(0, -1).join(''); process.stdout.write('\b \b'); } continue; }
+        saisie += c; process.stdout.write('*');
+      }
     };
     process.stdin.on('data', touche);
   });
@@ -54,7 +60,7 @@ const lignes = {
   CRON_SECRET: randomBytes(24).toString('base64url'),
 };
 
-console.log('\nÀ copier dans Vercel (Production), une variable par ligne :\n');
+console.log('\nÀ copier dans Vercel > Settings > Environment Variables, en cochant Preview ET Production :\n');
 for (const [k, v] of Object.entries(lignes)) console.log(`${k}=${v}`);
 console.log(`\nAdresse de l’administration : https://cebistats.com/gestion/${cle}`);
 console.log('\nApplication d’authentification (Google Authenticator, Microsoft Authenticator…) :');
