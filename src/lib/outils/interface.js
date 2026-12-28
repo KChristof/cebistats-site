@@ -1,6 +1,7 @@
 // Interface commune à tous les outils : saisie, calcul immédiat, affichage du résultat.
 // Tout reste dans le navigateur : aucune donnée n'est envoyée ni enregistrée.
 import { calculs } from './calculs.js';
+import { largeurGraphiques } from './graphiques.js';
 import { Souci, lireColonnes, lireLongue, lireSerie, lireSurvie, nombre } from './lecture.js';
 
 const el = (balise, attrs = {}, ...enfants) => {
@@ -143,6 +144,7 @@ export function monter(racine) {
     clearTimeout(attente);
     if (z.vide()) { sortie.replaceChildren(el('p', { class: 'vide' }, 'Collez vos données : le résultat s’affiche ici aussitôt.')); annonce.textContent = ''; return; }
     let r, ecartes;
+    largeurGraphiques(sortie.clientWidth);
     try { const l = z.lire(); ecartes = l.ecartes; r = calculs[slug](l.d, choix); r.phrase = insecables(r.phrase); r.alertes?.forEach((a) => { a.t = insecables(a.t); }); } catch (e) {
       if (!(e instanceof Souci)) console.error(e);
       const m = e instanceof Souci ? e.message : 'Le calcul a échoué avec ces données. Vérifiez la saisie.';
@@ -169,5 +171,8 @@ export function monter(racine) {
     annonce.textContent = `${r.vedette.label} : ${r.vedette.valeur}`;
   }
   z.remplir(exemple); etat(); calculer();
+  // Écran tourné ou fenêtre redimensionnée : on redessine le graphique à la nouvelle largeur.
+  let pause = 0;
+  addEventListener('resize', () => { clearTimeout(pause); pause = setTimeout(() => { if (sortie.querySelector('.graphe') && largeurGraphiques(sortie.clientWidth)) calculer(); }, 250); });
 }
 document.querySelectorAll('[data-calculateur]').forEach(monter);

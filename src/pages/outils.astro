@@ -267,7 +267,7 @@ const listeLd = {
     out.textContent = fmt(n);
     const parts = [`n₀ = ${fmt(z)}² × ${fmt(p)} × ${fmt(+(1 - p).toFixed(3))} ÷ ${fmt(d)}² = ${fmt(Math.ceil(n0))}`];
     if (N > 0) parts.push(`après correction pour une population de ${fmt(N)} : ${fmt(Math.ceil(n1))}`);
-    if (r > 0) parts.push(`majoré de ${fmt(r * 100)} % pour la non-réponse : ${fmt(n)}`);
+    if (r > 0) parts.push(`divisé par ${fmt(+(1 - r).toFixed(3))} pour ${fmt(r * 100)} % de non-réponse : ${fmt(n)}`);
     detail.textContent = parts.join(' · ');
   }
   ss.addEventListener('input', calc);
