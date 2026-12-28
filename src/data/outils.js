@@ -2,8 +2,8 @@
 // Textes, forme de la saisie et exemple. Les calculs sont dans src/lib/outils/calculs.js.
 // Les exemples sont des données simulées.
 
-const deuxGroupes = { type: 'groupes', min: 2, max: 2, noms: ['Groupe A', 'Groupe B'] };
-const plusieurs = { type: 'groupes', min: 3, max: 8, noms: ['Groupe A', 'Groupe B', 'Groupe C'] };
+const deuxGroupes = { type: 'groupes', min: 2, max: 2, noms: ['Groupe 1', 'Groupe 2'] };
+const plusieurs = { type: 'groupes', min: 3, max: 8, noms: ['Groupe 1', 'Groupe 2', 'Groupe 3'] };
 
 export const familles = [
   { id: 'quanti', titre: 'Comparer des mesures', aide: 'âge, poids, glycémie, durée de séjour…' },
@@ -124,7 +124,7 @@ export const outils = [
     slug: 'correlation', famille: 'liaison', nom: 'Corrélation : Pearson, Spearman, Kendall', usage: '2 variables quantitatives',
     titre: 'Corrélation de Pearson, Spearman et Kendall en ligne', description: 'Coefficient de corrélation en ligne : Pearson, Spearman et Kendall, IC 95 %, nuage de points, droite de régression, interprétation et code R.',
     intro: 'Mesurez la liaison entre deux variables quantitatives et tracez la droite de régression.',
-    saisie: { type: 'colonnes', min: 2, max: 2, aide: 'Une ligne par sujet, deux colonnes : X, puis Y.' }, options: [{ id: 'methode', label: 'Coefficient à présenter', choix: [['pearson', 'Pearson'], ['spearman', 'Spearman'], ['kendall', 'Kendall']] }],
+    saisie: { type: 'colonnes', min: 2, max: 2, noms: ['X', 'Y'], aide: 'Une ligne par sujet, deux colonnes : X, puis Y.' }, options: [{ id: 'methode', label: 'Coefficient à présenter', choix: [['pearson', 'Pearson'], ['spearman', 'Spearman'], ['kendall', 'Kendall']] }],
     exemple: { texte: 'IMC\tTension\n21,3\t118\n23,8\t124\n27,1\t131\n25,4\t122\n30,2\t139\n22,6\t117\n28,9\t136\n24,7\t128\n31,5\t142\n26,3\t127\n20,8\t115\n29,4\t133' },
     quand: ['Pearson : relation en ligne droite, variables à peu près normales.', 'Spearman ou Kendall : variable ordinale, valeurs extrêmes, relation non linéaire mais régulière.'], conditions: ['Deux mesures par sujet, au moins 4 sujets.', 'Regardez toujours le nuage de points avant le coefficient.'],
     lire: 'Le coefficient va de −1 à +1 ; 0 signifie l’absence de liaison linéaire (ou monotone). La valeur de p dit si la liaison est significative, pas si elle est forte.',
