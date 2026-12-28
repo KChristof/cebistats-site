@@ -12,8 +12,8 @@ const meta = [project.place, project.year].filter(Boolean).join(' · ');
 </article>
 
 <style>
-  .pc { background: var(--surface); border-top: 3px solid var(--navy); padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
-  .pc:hover { border-top-color: var(--teal); }
+  .pc { background: var(--surface); border-top: 3px solid var(--navy); padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s; }
+  .pc:hover { border-top-color: var(--teal); transform: translateY(-5px); box-shadow: 0 22px 40px -26px rgba(6, 34, 61, .45); }
   .pc__domain { margin: 0; font-size: .88rem; font-weight: 600; color: var(--teal-700); }
   .pc h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
   .pc__sum { margin: 0; color: var(--muted); font-size: .95rem; flex: 1; }

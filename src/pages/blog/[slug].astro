@@ -27,6 +27,7 @@ const ld = {
 };
 ---
 <Base title={post.data.title} description={post.data.description} type="article" jsonLd={ld}>
+  <div class="lecture" aria-hidden="true"><span></span></div>
   <article class="wrap article">
     <a class="back" href="/blog">← Tous les articles</a>
     <p class="kicker">{post.data.category}</p>
@@ -55,7 +56,22 @@ const ld = {
   </article>
 </Base>
 
+<script>
+  // Barre de lecture : avance avec le défilement de l'article
+  const barre = document.querySelector<HTMLElement>('.lecture span')!;
+  const article = document.querySelector<HTMLElement>('.prose')!;
+  const suivre = () => {
+    const r = article.getBoundingClientRect(), total = r.height - window.innerHeight * 0.6;
+    barre.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / Math.max(1, total)))})`;
+  };
+  suivre();
+  addEventListener('scroll', suivre, { passive: true });
+  addEventListener('resize', suivre);
+</script>
+
 <style>
+  .lecture { position: fixed; left: 0; right: 0; top: 74px; height: 3px; z-index: 49; pointer-events: none; }
+  .lecture span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--blue)); transform: scaleX(0); transform-origin: 0 50%; }
   .article { max-width: 800px; padding-top: clamp(32px, 5vw, 64px); padding-bottom: 96px; }
   .back { display: inline-block; margin-bottom: 28px; font-size: .92rem; text-decoration: none; }
   .article h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); }

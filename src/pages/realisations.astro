@@ -50,6 +50,9 @@ const domains = [...new Set(projects.map((p) => p.domain))];
     const f = b.dataset.f;
     cards.forEach((c) => { c.hidden = f !== '*' && c.dataset.domain !== f; });
   }));
+  // Lien du menu « Réalisations » : /realisations?domaine=Oncologie ouvre la page déjà filtrée
+  const domaine = new URLSearchParams(location.search).get('domaine');
+  [...buttons].find((b) => b.dataset.f === domaine)?.click();
 </script>
 
 <style>
