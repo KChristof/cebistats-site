@@ -25,25 +25,30 @@ const listeLd = {
   jsonLd={listeLd}
 >
   <PageHead kicker="Outils gratuits" title="Tests statistiques en ligne">
-    Collez vos données depuis Excel : vous obtenez le résultat, une phrase d’interprétation et le code R. Gratuit, sans inscription, et vos données restent sur votre appareil.
+    Saisissez vos données, collez-les depuis Excel ou importez un fichier : vous obtenez le résultat, une phrase d’interprétation et le code R. Gratuit, sans inscription, et vos données restent sur votre appareil.
   </PageHead>
 
-  <section class="wrap cat" aria-label="Tous les outils">
-    {familles.map((f) => (
-      <div class="fam">
-        <h2>{f.titre}</h2>
-        <p class="fam__a">{f.aide}</p>
-        <ul>{outils.filter((o) => o.famille === f.id).map((o) => <li><a href={`/outils/${o.slug}`}>{o.nom}</a><span>{o.usage}</span></li>)}</ul>
+  <section class="wrap demarrer">
+    <div class="tools-grid">
+      <!-- Choix du test -->
+      <div class="tool" id="choix-du-test">
+        <p class="kicker">Guide</p>
+        <h2>Quel test statistique choisir&nbsp;?</h2>
+        <p class="tool__intro">Répondez aux questions : le guide vous oriente vers le test adapté.</p>
+        <ol class="trail" id="trail" aria-label="Vos réponses"></ol>
+        <div id="step" aria-live="polite"></div>
+        <button type="button" class="btn btn--line restart" id="restart" hidden>Recommencer</button>
       </div>
-    ))}
-    <div class="fam">
-      <h2>Préparer son protocole</h2>
-      <p class="fam__a">avant la collecte</p>
-      <ul>
-        <li><a href="#choix-du-test">Quel test choisir&nbsp;?</a><span>guide en quelques questions</span></li>
-        <li><a href="#taille-echantillon">Taille d’échantillon</a><span>prévalence, formule de Schwartz</span></li>
-        <li><a href="/outils/nombre-de-sujets">Nombre de sujets nécessaires</a><span>comparaison de deux groupes</span></li>
-      </ul>
+
+      <div class="etapes">
+        <h2>Comment ça marche&nbsp;?</h2>
+        <ol>
+          <li><strong>Choisissez le test.</strong> Le guide ci-contre vous y mène en quelques questions. Si vous le connaissez déjà, ouvrez-le dans la liste plus bas.</li>
+          <li><strong>Entrez vos données.</strong> Tapez-les dans le tableau, collez vos colonnes depuis Excel ou importez un fichier .xlsx ou .csv.</li>
+          <li><strong>Lisez le résultat.</strong> La valeur de p, une phrase prête pour votre rapport, les tableaux et le code R s’affichent aussitôt.</li>
+        </ol>
+        <p class="etapes__n">Le calcul se fait dans votre navigateur&nbsp;: vos données ne sont ni envoyées ni enregistrées.</p>
+      </div>
     </div>
   </section>
 
@@ -59,19 +64,25 @@ const listeLd = {
       <p class="plan__n">Plusieurs facteurs à la fois, comme l’âge, le sexe et le stade&nbsp;? Il faut une régression. <a href="/services#biostatistique">Nous pouvons la réaliser avec vous.</a></p>
     </div>
   </section>
-
+  <section class="wrap cat" aria-label="Tous les outils">
+    {familles.map((f) => (
+      <div class="fam">
+        <h2>{f.titre}</h2>
+        <p class="fam__a">{f.aide}</p>
+        <ul>{outils.filter((o) => o.famille === f.id).map((o) => <li><a href={`/outils/${o.slug}`}>{o.nom}</a><span>{o.usage}</span></li>)}</ul>
+      </div>
+    ))}
+    <div class="fam">
+      <h2>Préparer son protocole</h2>
+      <p class="fam__a">avant la collecte</p>
+      <ul>
+                <li><a href="#taille-echantillon">Taille d’échantillon</a><span>prévalence, formule de Schwartz</span></li>
+        <li><a href="/outils/nombre-de-sujets">Nombre de sujets nécessaires</a><span>comparaison de deux groupes</span></li>
+      </ul>
+    </div>
+  </section>
   <section class="section">
     <div class="wrap tools-grid">
-      <!-- Choix du test -->
-      <div class="tool" id="choix-du-test">
-        <p class="kicker">Guide</p>
-        <h2>Quel test statistique choisir&nbsp;?</h2>
-        <p class="tool__intro">Répondez aux questions : le guide vous oriente vers le test adapté.</p>
-        <ol class="trail" id="trail" aria-label="Vos réponses"></ol>
-        <div id="step" aria-live="polite"></div>
-        <button type="button" class="btn btn--line restart" id="restart" hidden>Recommencer</button>
-      </div>
-
       <!-- Taille d'échantillon -->
       <div class="tool" id="taille-echantillon">
         <p class="kicker">Protocole</p>
@@ -111,6 +122,10 @@ const listeLd = {
           <p class="ss__n" id="ss-result">—</p>
           <p class="ss__detail" id="ss-detail"></p>
         </div>
+      </div>
+      <div class="etapes">
+        <h2>Comparer deux groupes&nbsp;?</h2>
+        <p>Ce calcul vaut pour estimer une proportion dans une population. Pour comparer deux groupes ou des cas et des témoins, utilisez le <a href="/outils/nombre-de-sujets">calcul du nombre de sujets nécessaires</a>.</p>
       </div>
     </div>
   </section>
@@ -298,6 +313,13 @@ const listeLd = {
     .plan th, .plan td { display: block; border: 0; padding: 3px 0; }
     .plan td::before { content: attr(data-l); display: block; font-size: .86rem; color: var(--muted); margin-top: 6px; }
   }
+  .demarrer { padding-top: clamp(8px, 2vw, 24px); padding-bottom: clamp(48px, 7vw, 88px); }
+  .etapes { padding: clamp(8px, 2vw, 16px) 0; }
+  .etapes h2 { font-size: clamp(1.4rem, 2.4vw, 1.7rem); }
+  .etapes ol { padding-left: 1.2em; display: grid; gap: 14px; margin: 16px 0 0; }
+  .etapes li::marker { font-weight: 700; color: var(--navy); }
+  .etapes__n { margin-top: 20px; font-size: .92rem; color: var(--muted); }
+  .cat { padding-top: clamp(48px, 7vw, 88px); }
   .tools-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
   .tool { padding: clamp(22px, 4vw, 36px); scroll-margin-top: 90px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
   .tool h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); }

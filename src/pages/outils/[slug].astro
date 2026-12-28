@@ -107,6 +107,29 @@ const donnees = JSON.stringify({ slug: o.slug, saisie: o.saisie, options: o.opti
   .calc :global(.groupes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
   .calc :global(.groupe) { display: grid; gap: 6px; align-content: start; }
   .calc :global(.groupe > input) { font-weight: 600; }
+  /* Feuille de saisie façon tableur */
+  .calc :global(.feuille-cadre) { overflow: auto; max-height: 440px; border: 1px solid #c9d3da; border-radius: 8px; background: var(--surface); }
+  .calc :global(.feuille-table) { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+  .calc :global(.feuille-table th), .calc :global(.feuille-table td) { padding: 0; border-right: 1px solid #e3e9ed; border-bottom: 1px solid #e3e9ed; }
+  .calc :global(.feuille-table thead th) { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom-color: #c9d3da; text-align: left; font-size: .9rem; font-weight: 600; color: var(--ink); }
+  .calc :global(.feuille-table thead th span) { display: block; padding: 9px 10px; white-space: nowrap; }
+  .calc :global(.feuille-table tbody th), .calc :global(.feuille-table tfoot th) { position: sticky; left: 0; z-index: 1; width: 2.4em; min-width: 2.4em; background: var(--bg); color: var(--muted); font-size: .78rem; font-weight: 500; text-align: center; }
+  .calc :global(.feuille-table .coin) { left: 0; z-index: 3; }
+  .calc :global(.feuille-table input[type='text']) { display: block; width: 100%; min-width: 84px; border: 0; border-radius: 0; background: transparent; padding: 8px 10px; font-size: .95rem; text-align: right; }
+  .calc :global(.feuille-table input[inputmode='text']), .calc :global(.feuille-table thead input[type='text']) { text-align: left; }
+  /* Le nom de chaque colonne reste lisible en entier : la colonne s'élargit, le cadre défile. */
+  .calc :global(.feuille-table thead input[type='text']) { font-weight: 600; font-size: .9rem; width: auto; min-width: max(100%, 84px); field-sizing: content; }
+  .calc :global(.feuille-table input[type='text']:focus) { box-shadow: inset 0 0 0 2px var(--teal); background: var(--surface); }
+  .calc :global(.feuille-table tfoot td) { position: sticky; bottom: 0; background: var(--bg); padding: 6px 10px; font-size: .8rem; color: var(--muted); text-align: right; white-space: nowrap; border-top: 1px solid #c9d3da; }
+  .calc :global(.feuille-outils), .calc :global(.btn-row) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .calc :global(.feuille-import label) { cursor: pointer; }
+  .calc :global(.feuille-import input:focus-visible + label) { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .calc :global(.feuille-msg) { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+  .calc :global(.feuille-msg:empty) { display: none; }
+  .calc :global(.feuille-choix) { margin-top: 12px; padding: 14px 16px; border-radius: 8px; background: var(--teal-50); font-size: .92rem; }
+  .calc :global(.feuille-choix p) { margin: 0; }
+  .calc :global(.feuille-choix__liste) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 14px; max-height: 220px; overflow: auto; margin: 10px 0 4px; }
+  .calc :global(.feuille-choix__liste label) { display: flex; gap: 6px; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
   .calc :global(.resume) { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: end; }
   .calc :global(.champs) { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
   .calc :global(.reglages) { display: grid; gap: 14px; margin-top: 18px; }
