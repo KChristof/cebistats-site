@@ -29,3 +29,5 @@ cox.zph(m)                                                # risques proportionne
 ```
 
 > CEBI Stats a réalisé des analyses de survie en oncologie (cancer du sein, cancer du col de l’utérus). [Contactez-nous](/contact?type=biostatistique) pour votre étude.
+
+> Pour une première courbe, essayez notre [outil Kaplan-Meier et log-rank](/outils/kaplan-meier) : collez vos délais, il trace les courbes et donne le code R.

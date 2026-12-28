@@ -59,4 +59,4 @@ Beaucoup de thèses incluent tous les dossiers d’une période. Le calcul n’e
 3. le résultat, puis les corrections (non-réponse, effet de plan) ;
 4. l’effectif final visé.
 
-> Notre [calculateur de taille d’échantillon](/outils#taille-echantillon) applique la formule de Schwartz avec correction pour population finie et non-réponse. Pour un plan plus complexe, [demandez-nous](/contact?type=biostatistique).
+> Notre [calculateur de taille d’échantillon](/outils#taille-echantillon) applique la formule de Schwartz avec correction pour population finie et non-réponse. Pour comparer deux groupes, utilisez le [calcul du nombre de sujets nécessaires](/outils/nombre-de-sujets). Pour un plan plus complexe, [demandez-nous](/contact?type=biostatistique).

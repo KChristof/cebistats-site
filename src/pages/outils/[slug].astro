@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { outils, outilParSlug } from '../../data/outils.js';
+import { whatsapp } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return outils.map((o) => ({ params: { slug: o.slug }, props: { o } }));
+}
+const { o } = Astro.props;
+const article = (await getCollection('blog')).find((p) => p.id === o.article);
+const url = `https://cebistats.com/outils/${o.slug}`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebApplication', name: o.titre, url, description: o.description, applicationCategory: 'EducationalApplication', operatingSystem: 'Tout navigateur', inLanguage: 'fr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'XOF' }, publisher: { '@type': 'Organization', name: 'CEBI Stats', url: 'https://cebistats.com' } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Outils', item: 'https://cebistats.com/outils' }, { '@type': 'ListItem', position: 2, name: o.nom, item: url }] },
+  ],
+};
+const donnees = JSON.stringify({ slug: o.slug, saisie: o.saisie, options: o.options, exemple: o.exemple }).replace(/</g, '\\u003c');
+---
+<Base title={o.titre} description={o.description} jsonLd={ld}>
+  <div class="wrap page">
+    <nav class="fil" aria-label="Fil d’Ariane"><a href="/outils">Outils</a> <span aria-hidden="true">/</span> <span aria-current="page">{o.nom}</span></nav>
+    <h1>{o.nom}</h1>
+    <p class="lead">{o.intro}</p>
+
+    <div class="calc" data-calculateur>
+      <script type="application/json" is:inline set:html={donnees} />
+      <form class="calc__e" onsubmit="return false" aria-label="Vos données">
+        <div data-entree></div>
+        <p class="prive">Le calcul se fait dans votre navigateur : vos données ne sont ni envoyées ni enregistrées. Ne collez aucun nom de patient.</p>
+      </form>
+      <div class="calc__s" aria-label="Résultat" role="region">
+        <p class="visually-hidden" data-annonce aria-live="polite"></p>
+        <div data-sortie><noscript>Cet outil a besoin de JavaScript pour calculer.</noscript></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div class="prose">
+        <h2>Quand utiliser cet outil&nbsp;?</h2>
+        <ul>{o.quand.map((x) => <li>{x}</li>)}</ul>
+        <h2>Conditions à vérifier</h2>
+        <ul>{o.conditions.map((x) => <li>{x}</li>)}</ul>
+        <h2>Comment lire le résultat&nbsp;?</h2>
+        <p>{o.lire}</p>
+        {o.note && <p class="note">{o.note}</p>}
+        {article && <p>Pour aller plus loin&nbsp;: <a href={`/blog/${article.id}`}>{article.data.title}</a></p>}
+      </div>
+      <aside>
+        <h2>Outils proches</h2>
+        <ul class="proches">{o.liens.map((s) => <li><a href={`/outils/${s}`}>{outilParSlug[s].nom}</a><span>{outilParSlug[s].usage}</span></li>)}</ul>
+        <p><a href="/outils#choix-du-test">Quel test choisir&nbsp;?</a></p>
+        <div class="aide-cebi">
+          <p><strong>Un doute sur votre analyse&nbsp;?</strong> Un statisticien peut vérifier votre choix de test et vos résultats.</p>
+          <a class="btn btn--wa" href={whatsapp(`Bonjour CEBI Stats, j’utilise l’outil « ${o.nom} » et j’ai une question :`)} target="_blank" rel="noopener">Poser ma question</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>import '../../lib/outils/interface.js';</script>
+
+<style>
+  .page { padding-top: clamp(24px, 4vw, 44px); padding-bottom: 96px; }
+  .fil { font-size: .92rem; color: var(--muted); margin-bottom: 20px; }
+  h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); max-width: 22ch; }
+  .page > .lead { margin-bottom: 32px; }
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .calc__e, .calc__s { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(16px, 2.6vw, 28px); min-width: 0; }
+  .calc__e { min-height: 420px; }
+  .calc__s { min-height: 420px; }
+  .prive { font-size: .86rem; color: var(--muted); margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .notice { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); margin-top: clamp(40px, 6vw, 72px); }
+  .notice .prose h2:first-child { margin-top: 0; }
+  .note { font-size: .95rem; color: var(--muted); }
+  aside h2 { font-size: 1.3rem; }
+  .proches { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--ink); }
+  .proches li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .proches a { font-weight: 600; }
+  .proches span { display: block; font-size: .88rem; color: var(--muted); }
+  .aide-cebi { margin-top: 28px; padding: 22px; border-radius: 10px; background: var(--teal-50); }
+  @media (max-width: 900px) { .calc, .notice { grid-template-columns: minmax(0, 1fr); } .calc__e, .calc__s { min-height: 0; } }
+
+  /* Éléments créés par le script */
+  .calc :global([hidden]) { display: none !important; }
+  .calc :global(.barre) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; min-height: 44px; }
+  .calc :global(.badge) { margin: 0 auto 0 0; font-size: .88rem; font-weight: 600; color: #8a4b08; background: #fdf0dc; padding: 5px 10px; border-radius: 4px; }
+  .calc :global(.petit) { padding: 11px 15px; font-size: .92rem; }
+  .calc :global(.petit:disabled) { opacity: .4; cursor: default; background: none; color: var(--ink); }
+  .calc :global(.lien) { background: none; border: 0; padding: 10px 0; font: 600 .92rem var(--sans); color: var(--navy-700); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .calc :global(.modes) { border: 0; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .calc :global(.modes label) { position: relative; cursor: pointer; }
+  .calc :global(.modes input) { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .calc :global(.modes span) { display: block; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); font-size: .92rem; font-weight: 600; }
+  .calc :global(.modes input:checked + span) { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .calc :global(.modes input:focus-visible + span) { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .calc :global(textarea), .calc :global(input[type='text']), .calc :global(select) { width: 100%; font: 1rem/1.5 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface); border: 1.5px solid #b9c5ce; border-radius: var(--radius); padding: 10px 12px; }
+  .calc :global(textarea) { resize: vertical; min-height: 120px; white-space: pre; overflow: auto; tab-size: 12; }
+  .calc :global(textarea:focus), .calc :global(input[type='text']:focus), .calc :global(select:focus) { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-50); }
+  .calc :global(.field) { display: grid; gap: 6px; }
+  .calc :global(.field label) { font-size: .92rem; font-weight: 600; color: var(--ink); }
+  .calc :global(small), .calc :global(.aide) { font-size: .88rem; color: var(--muted); }
+  .calc :global(.aide) { margin: 12px 0; }
+  .calc :global(.groupes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .calc :global(.groupe) { display: grid; gap: 6px; align-content: start; }
+  .calc :global(.groupe > input) { font-weight: 600; }
+  .calc :global(.resume) { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: end; }
+  .calc :global(.champs) { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+  .calc :global(.reglages) { display: grid; gap: 14px; margin-top: 18px; }
+  /* La marge négative compense l'espacement des cases ; placée sur le cadre, elle n'ajoute pas de barre de défilement. */
+  .calc :global(.cadre) { overflow-x: auto; margin: -6px; }
+  .calc :global(.grille) { border-collapse: separate; border-spacing: 6px; width: 100%; }
+  .calc :global(.grille th) { font-size: .92rem; font-weight: 600; text-align: left; color: var(--ink); min-width: 92px; }
+  .calc :global(.grille thead th) { vertical-align: bottom; }
+  .calc :global(.grille td input) { min-width: 64px; text-align: right; }
+  .calc :global(.grille th input) { font-weight: 600; background: var(--bg); padding: 10px 8px; font-size: .92rem; }
+  /* Chaque case prend la largeur de son contenu : les noms restent lisibles en entier sur téléphone. */
+  .calc :global(.grille input[type='text']) { width: auto; min-width: 100%; field-sizing: content; }
+  .calc :global(.grille td input[type='text']) { min-width: max(100%, 56px); }
+  .calc :global(.grille th:has(input)) { min-width: 0; }
+  @media (max-width: 480px) {
+    .calc :global(.cadre) { margin: -3px; }
+    .calc :global(.grille) { border-spacing: 3px; }
+    .calc :global(.grille th) { min-width: 80px; }
+    .calc :global(.grille input[type='text']) { padding: 8px 5px; }
+    .calc :global(.grille th input[type='text']) { font-size: .86rem; }
+    .calc :global(.grille td input[type='text']) { min-width: max(100%, 48px); }
+  }
+
+  .calc :global(.vide) { color: var(--muted); padding: 40px 0; text-align: center; }
+  .calc :global(.souci) { margin: 0; padding: 16px 18px; border-radius: 8px; background: #fdecea; color: #8f1d14; font-weight: 500; }
+  .calc :global(.vedette) { padding-bottom: 18px; border-bottom: 1px solid var(--ink); }
+  .calc :global(.vedette p) { margin: 0; }
+  .calc :global(.vedette__l) { font-weight: 600; color: var(--muted); }
+  .calc :global(.vedette__v) { font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .calc :global(.vedette__s) { font-weight: 600; color: var(--ink); margin-top: 4px; }
+  .calc :global(.bloc) { margin: 24px 0 0; }
+  .calc :global(.bloc h3), .calc :global(figcaption) { font-family: var(--display); font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+  .calc :global(.phrase) { background: var(--teal-50); padding: 18px; border-radius: 8px; }
+  .calc :global(.phrase p) { color: var(--ink); }
+  .calc :global(.alerte) { margin: 12px 0 0; padding: 10px 14px; background: #fdf6ea; border-radius: 6px; color: #5d3a0c; font-size: .95rem; }
+  .calc :global(.cles) { margin: 24px 0 0; display: grid; }
+  .calc :global(.cles div) { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .calc :global(.cles dt) { color: var(--muted); }
+  .calc :global(.cles dd) { margin: 0; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .calc :global(.graphe svg) { width: 100%; height: auto; }
+  .calc :global(.graphe text) { font: 12px var(--sans); fill: var(--muted); }
+  .calc :global(.graphe .gx) { stroke: #e3e9ed; }
+  .calc :global(.legende) { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 8px 0 0; font-size: .92rem; }
+  .calc :global(.legende i) { display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; }
+  .calc :global(.bloc__tete) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .calc :global(.defile) { overflow-x: auto; }
+  .calc :global(.defile table) { width: 100%; border-collapse: collapse; font-size: .93rem; font-variant-numeric: tabular-nums; }
+  .calc :global(.defile th), .calc :global(.defile td) { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .calc :global(.defile td) { white-space: nowrap; }
+  .calc :global(.defile thead th) { color: var(--muted); font-size: .86rem; border-bottom-color: var(--ink); }
+  .calc :global(.defile tbody th) { font-weight: 500; color: var(--ink); }
+  .calc :global(.defile .fort td), .calc :global(.defile .fort th) { font-weight: 700; color: var(--navy); }
+  .calc :global(.code) { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .calc :global(.code summary) { cursor: pointer; font-weight: 600; color: var(--ink); padding: 6px 0; }
+  .calc :global(.code pre) { margin: 0; background: var(--navy-900); color: #dce7f0; padding: 14px 16px; border-radius: 8px; overflow: auto; max-height: 360px; font: .85rem/1.55 ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+  @media (max-width: 480px) { .calc :global(.resume) { grid-template-columns: 1fr 1fr; } .calc :global(.champs) { grid-template-columns: 1fr; } }
+</style>

@@ -2,20 +2,69 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { whatsapp } from '../data/site.js';
+import { familles, outils, outilParSlug } from '../data/outils.js';
+
+// « Quel test selon vos données » : lignes = plan d'étude, colonnes = type de variable
+const colonnes = ['Mesure, distribution normale', 'Mesure non normale ou score', 'Oui / non ou catégories'];
+const plans = [
+  { l: '2 groupes de sujets différents', c: [['test-t-student'], ['mann-whitney'], ['chi2', 'fisher']] },
+  { l: 'Mêmes sujets, 2 mesures', c: [['test-t-apparie'], ['wilcoxon'], ['mcnemar']] },
+  { l: '3 groupes ou plus', c: [['anova'], ['kruskal-wallis'], ['chi2', 'fisher']] },
+  { l: 'Mêmes sujets, 3 mesures ou plus', c: [[], ['friedman'], ['cochran-q']] },
+  { l: 'Lien avec une autre mesure', c: [['correlation'], ['correlation'], []] },
+];
+const listeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: outils.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nom, url: `https://cebistats.com/outils/${o.slug}` })),
+};
 ---
 <Base
-  title="Outils gratuits : choisir son test statistique, calculer la taille d’échantillon"
-  description="Guide interactif pour choisir le bon test statistique (t de Student, Chi-2, ANOVA, Mann-Whitney, Cox…) et calculateur de taille d’échantillon pour une proportion. Gratuit, sans inscription."
+  title="Tests statistiques en ligne et calculateurs gratuits"
+  description="Tests statistiques en ligne, en français : Student, Chi-2, Fisher, Mann-Whitney, ANOVA, Kaplan-Meier, odds ratio, taille d’échantillon. Interprétation et code R."
+  jsonLd={listeLd}
 >
-  <PageHead kicker="Outils gratuits" title="Préparez votre analyse en quelques clics">
-    Deux outils pour avancer sur votre protocole. Ils donnent une première orientation et ne remplacent pas l’avis d’un statisticien sur votre cas précis.
+  <PageHead kicker="Outils gratuits" title="Tests statistiques en ligne">
+    Collez vos données depuis Excel : vous obtenez le résultat, une phrase d’interprétation et le code R. Gratuit, sans inscription, et vos données restent sur votre appareil.
   </PageHead>
 
-  <section class="section" style="padding-top:0">
+  <section class="wrap cat" aria-label="Tous les outils">
+    {familles.map((f) => (
+      <div class="fam">
+        <h2>{f.titre}</h2>
+        <p class="fam__a">{f.aide}</p>
+        <ul>{outils.filter((o) => o.famille === f.id).map((o) => <li><a href={`/outils/${o.slug}`}>{o.nom}</a><span>{o.usage}</span></li>)}</ul>
+      </div>
+    ))}
+    <div class="fam">
+      <h2>Préparer son protocole</h2>
+      <p class="fam__a">avant la collecte</p>
+      <ul>
+        <li><a href="#choix-du-test">Quel test choisir&nbsp;?</a><span>guide en quelques questions</span></li>
+        <li><a href="#taille-echantillon">Taille d’échantillon</a><span>prévalence, formule de Schwartz</span></li>
+        <li><a href="/outils/nombre-de-sujets">Nombre de sujets nécessaires</a><span>comparaison de deux groupes</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--white plan">
+    <div class="wrap">
+      <h2>Quel test selon vos données&nbsp;?</h2>
+      <div class="plan__d" tabindex="0" role="region" aria-label="Tableau de choix du test">
+        <table>
+          <thead><tr><th scope="col">Votre étude</th>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>{plans.map((p) => <tr><th scope="row">{p.l}</th>{p.c.map((c, i) => <td data-l={colonnes[i]}>{c.length ? c.map((s) => <a href={`/outils/${s}`}>{outilParSlug[s].nom.split(' :')[0]}</a>) : <span>—</span>}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="plan__n">Plusieurs facteurs à la fois, comme l’âge, le sexe et le stade&nbsp;? Il faut une régression. <a href="/services#biostatistique">Nous pouvons la réaliser avec vous.</a></p>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap tools-grid">
       <!-- Choix du test -->
       <div class="tool" id="choix-du-test">
-        <p class="kicker">Outil 1</p>
+        <p class="kicker">Guide</p>
         <h2>Quel test statistique choisir&nbsp;?</h2>
         <p class="tool__intro">Répondez aux questions : le guide vous oriente vers le test adapté.</p>
         <ol class="trail" id="trail" aria-label="Vos réponses"></ol>
@@ -25,7 +74,7 @@ import { whatsapp } from '../data/site.js';
 
       <!-- Taille d'échantillon -->
       <div class="tool" id="taille-echantillon">
-        <p class="kicker">Outil 2</p>
+        <p class="kicker">Protocole</p>
         <h2>Taille d’échantillon pour une proportion</h2>
         <p class="tool__intro">Formule de Schwartz, utilisée pour les études descriptives transversales.</p>
         <form id="ss" class="ss" onsubmit="return false">
@@ -75,6 +124,7 @@ import { whatsapp } from '../data/site.js';
 </Base>
 
 <script>
+  import { guideVersOutil } from '../lib/outils/guide.js';
   type Opt = { label: string; next: string };
   type Node = { q: string; hint?: string; opts: Opt[] };
   type Res = { name: string; why: string; alt?: string; r: string };
@@ -165,12 +215,14 @@ import { whatsapp } from '../data/site.js';
     restartEl.hidden = path.length === 0;
     if (id.startsWith('=')) {
       const r = results[id.slice(1)];
+      const lien = (guideVersOutil as Record<string, string>)[id.slice(1)];
       stepEl.innerHTML = `
         <div class="res">
           <p class="res__lbl">Test recommandé</p>
           <p class="res__name">${esc(r.name)}</p>
           <p>${esc(r.why)}</p>
           ${r.alt ? `<p class="res__alt">${esc(r.alt)}</p>` : ''}
+          ${lien ? `<p><a class="btn btn--primary" href="/outils/${lien}">Faire ce calcul en ligne</a></p>` : ''}
           <p class="res__lbl">Dans R</p>
           <pre><code>${esc(r.r)}</code></pre>
         </div>`;
@@ -223,6 +275,29 @@ import { whatsapp } from '../data/site.js';
 </script>
 
 <style>
+  .cat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 56px); padding-bottom: clamp(48px, 7vw, 88px); }
+  .fam h2 { font-size: 1.35rem; margin-bottom: 4px; }
+  .fam__a { color: var(--muted); font-size: .95rem; margin-bottom: 14px; }
+  .fam ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .fam li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .fam a { font-weight: 600; }
+  .fam li span { display: block; font-size: .9rem; color: var(--muted); }
+  .plan { padding: clamp(48px, 7vw, 88px) 0; }
+  .plan__d { overflow-x: auto; }
+  .plan table { width: 100%; border-collapse: collapse; }
+  .plan th, .plan td { text-align: left; vertical-align: top; padding: 14px 18px 14px 0; border-bottom: 1px solid var(--line); }
+  .plan thead th { border-bottom-color: var(--ink); font-size: .95rem; color: var(--muted); }
+  .plan tbody th { color: var(--ink); font-weight: 600; }
+  .plan td a { display: block; font-weight: 600; padding: 2px 0; }
+  .plan__n { margin: 20px 0 0; color: var(--muted); }
+  @media (max-width: 960px) { .cat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .cat { grid-template-columns: minmax(0, 1fr); }
+    .plan thead { display: none; }
+    .plan tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .plan th, .plan td { display: block; border: 0; padding: 3px 0; }
+    .plan td::before { content: attr(data-l); display: block; font-size: .86rem; color: var(--muted); margin-top: 6px; }
+  }
   .tools-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
   .tool { padding: clamp(22px, 4vw, 36px); scroll-margin-top: 90px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
   .tool h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); }
