@@ -11,7 +11,15 @@ import Base from '../layouts/Base.astro';
         <a class="btn btn--primary" href="/">Retour à l’accueil</a>
         <a class="btn btn--line" href="/contact">Nous contacter</a>
       </div>
+      <div class="nf__en" lang="en">
+        <p><strong>Page not found.</strong> This page does not exist or has been moved.</p>
+        <p><a href="/en">English home page</a> · <a href="/en/contact">Contact us</a></p>
+      </div>
     </div>
   </section>
 </Base>
-<style>.nf { max-width: 720px; min-height: 40vh; }</style>
+<style>
+  .nf { max-width: 720px; min-height: 40vh; }
+  .nf__en { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); }
+  .nf__en p { margin: 0 0 6px; }
+</style>

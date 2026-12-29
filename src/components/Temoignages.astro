@@ -1,8 +1,11 @@
 ---
 // Témoignages : ne s'affiche que s'il existe au moins une entrée avec accord de son auteur.
 import { temoignagesVisibles } from '../data/temoignages.js';
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
 interface Props { titre?: string }
-const { titre = 'Ce que nous écrivent nos clients' } = Astro.props;
+const { titre = T('Ce que nous écrivent nos clients', 'What our clients write to us') } = Astro.props;
 ---
 {temoignagesVisibles.length > 0 && (
   <section class="section section--white tm" aria-labelledby="tm-titre">
@@ -10,7 +13,7 @@ const { titre = 'Ce que nous écrivent nos clients' } = Astro.props;
       <h2 id="tm-titre">{titre}</h2>
       <ul class="tm__list">
         {temoignagesVisibles.map((t) => (
-          <li>
+          <li lang={lang === 'en' ? 'fr' : undefined}>
             <blockquote>
               <p>«&nbsp;{t.extrait}&nbsp;»</p>
             </blockquote>
@@ -18,7 +21,7 @@ const { titre = 'Ce que nous écrivent nos clients' } = Astro.props;
           </li>
         ))}
       </ul>
-      <p class="tm__note">Extraits de messages reçus, publiés avec l’accord de leurs auteurs.</p>
+      <p class="tm__note">{T('Extraits de messages reçus, publiés avec l’accord de leurs auteurs.', 'Excerpts from messages received, quoted in the original French and published with their authors’ consent.')}</p>
     </div>
   </section>
 )}

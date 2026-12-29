@@ -1,4 +1,7 @@
 ---
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
 const { project } = Astro.props;
 const meta = [project.place, project.year].filter(Boolean).join(' · ');
 ---
@@ -8,7 +11,7 @@ const meta = [project.place, project.year].filter(Boolean).join(' · ');
   <p class="pc__sum">{project.summary}</p>
   {meta && <p class="pc__meta">{meta}</p>}
   <ul class="tags">{project.methods.map((m: string) => <li>{m}</li>)}</ul>
-  {project.repo && <a class="pc__repo" href={project.repo} target="_blank" rel="noopener">Code et données anonymisées ↗</a>}
+  {project.repo && <a class="pc__repo" href={project.repo} target="_blank" rel="noopener">{T('Code et données anonymisées ↗', 'Code and anonymised data ↗')}</a>}
 </article>
 
 <style>

@@ -1,13 +1,19 @@
 ---
-import { contact, nav, services, whatsapp, legal } from '../data/site.js';
+import { contact } from '../data/site.js';
+import { donnees } from '../data/donnees.js';
+import { langueDe, traducteur, lienPour } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
+const L = lienPour(lang);
+const { nav, services, whatsapp, legal } = donnees(lang);
 const year = new Date().getFullYear();
 ---
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr__cta">
-      <h2>Vous avez des données.<br /><span>Parlons de ce qu’elles peuvent dire.</span></h2>
+      <h2>{T('Vous avez des données.', 'You have data.')}<br /><span>{T('Parlons de ce qu’elles peuvent dire.', 'Let’s talk about what it can tell you.')}</span></h2>
       <div class="btn-row">
-        <a class="btn btn--teal" href="/contact">Demander un devis</a>
+        <a class="btn btn--teal" href={L('/contact')}>{T('Demander un devis', 'Request a quote')}</a>
         <a class="btn btn--light" href={whatsapp()} target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
@@ -15,18 +21,18 @@ const year = new Date().getFullYear();
     <div class="ftr__grid">
       <div class="ftr__about">
         <img src="/logo-cb.svg" alt="" width="44" height="50" class="ftr__logo" />
-        <p>CEBI Stats, Cabinet d’Études Biostatistique et Informatique. Analyse de données de santé, collecte, tableaux de bord, formation et sites internet, depuis Abidjan.</p>
-        <p><a href="/analyse-statistique-abidjan">Analyse statistique à Abidjan</a></p>
+        <p>{T('CEBI Stats, Cabinet d’Études Biostatistique et Informatique. Analyse de données de santé, collecte, tableaux de bord, formation et sites internet, depuis Abidjan.', 'CEBI Stats (Cabinet d’Études Biostatistique et Informatique). Health data analysis, data collection, dashboards, training and websites, from Abidjan.')}</p>
+        <p><a href={L('/analyse-statistique-abidjan')}>{T('Analyse statistique à Abidjan', 'Statistical analysis in Abidjan')}</a></p>
       </div>
       <div>
         <p class="ftr__h">Services</p>
-        <ul>{services.map((s) => <li><a href={`/services#${s.id}`}>{s.title}</a></li>)}</ul>
+        <ul>{services.map((s) => <li><a href={L(`/services#${s.id}`)}>{s.title}</a></li>)}</ul>
       </div>
       <div>
-        <p class="ftr__h">Le site</p>
+        <p class="ftr__h">{T('Le site', 'Site')}</p>
         <ul>
-          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-          <li><a href="/contact">Contact</a></li>
+          {nav.map((n) => <li><a href={n.href} hreflang={n.fr ? 'fr' : undefined}>{n.label}{n.fr && ' (FR)'}</a></li>)}
+          <li><a href={L('/contact')}>Contact</a></li>
           <li><a href={contact.validthese} target="_blank" rel="noopener">ValidThèse ↗</a></li>
         </ul>
       </div>

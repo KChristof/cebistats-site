@@ -1,15 +1,19 @@
 ---
 // Tableau des tarifs. `limit` : nombre de lignes affichées (toutes par défaut).
-import { tarifs } from '../data/site.js';
+import { donnees } from '../data/donnees.js';
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
+const { tarifs } = donnees(lang);
 interface Props { limit?: number; caption?: string }
-const { limit, caption = 'Prix de départ des prestations' } = Astro.props;
+const { limit, caption = T('Prix de départ des prestations', 'Starting prices of our services') } = Astro.props;
 const rows = limit ? tarifs.slice(0, limit) : tarifs;
 ---
 <div class="tt">
   <table>
     <caption class="visually-hidden">{caption}</caption>
     <thead>
-      <tr><th scope="col">Prestation</th><th scope="col">Ce qui est compris</th><th scope="col">Prix</th></tr>
+      <tr><th scope="col">{T('Prestation', 'Service')}</th><th scope="col">{T('Ce qui est compris', 'What is included')}</th><th scope="col">{T('Prix', 'Price')}</th></tr>
     </thead>
     <tbody>
       {rows.map((r) => (
