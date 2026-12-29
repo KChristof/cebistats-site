@@ -1,6 +1,10 @@
 ---
 // Banc de démonstration de l'accueil : trois livrables types qui défilent.
 // Toutes les valeurs sont simulées.
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const Tr = traducteur(lang);
+const dec = (s: string) => (lang === 'en' ? s : s.replace('.', ','));
 
 // --- Courbes de survie
 const KX0 = 44, KX1 = 452, KY0 = 18, KY1 = 236, T = 60;
@@ -13,15 +17,15 @@ const sAt = (p: number[][], t: number) => p.filter((q) => q[0] <= t).at(-1)![1];
 
 // --- Forest plot (odds ratios ajustés)
 const rows = [
-  { v: 'Âge ≥ 50 ans', or: 2.1, lo: 1.3, hi: 3.4 },
-  { v: 'Stade III–IV', or: 3.8, lo: 2.2, hi: 6.5 },
-  { v: 'Diabète', or: 1.9, lo: 1.1, hi: 3.2 },
-  { v: 'Tabagisme', or: 1.6, lo: 0.9, hi: 2.8 },
-  { v: 'Sexe masculin', or: 0.9, lo: 0.6, hi: 1.4 },
+  { v: Tr('Âge ≥ 50 ans', 'Age ≥ 50 years'), or: 2.1, lo: 1.3, hi: 3.4 },
+  { v: Tr('Stade III–IV', 'Stage III–IV'), or: 3.8, lo: 2.2, hi: 6.5 },
+  { v: Tr('Diabète', 'Diabetes'), or: 1.9, lo: 1.1, hi: 3.2 },
+  { v: Tr('Tabagisme', 'Smoking'), or: 1.6, lo: 0.9, hi: 2.8 },
+  { v: Tr('Sexe masculin', 'Male sex'), or: 0.9, lo: 0.6, hi: 1.4 },
 ];
 const FX0 = 196, FX1 = 452;
 const fx = (v: number) => FX0 + ((Math.log2(v) + 2) / 5) * (FX1 - FX0); // 0,25 → 8
-const fmt = (n: number) => n.toFixed(1).replace('.', ',');
+const fmt = (n: number) => dec(n.toFixed(1));
 
 // --- Suivi de collecte
 const sites = [
@@ -30,19 +34,19 @@ const sites = [
 ];
 const recus = sites.reduce((a, s) => a + s.v, 0), cible = sites.reduce((a, s) => a + s.c, 0);
 const pct = Math.round((recus / cible) * 100);
-const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Tr(' ', ','));
 const daily = [12, 18, 25, 31, 28, 35, 42, 38, 47, 51, 44, 56, 61, 58];
 const dmax = 70;
 const spark = daily.map((d, i) => `${i ? 'L' : 'M'}${(i * (180 / (daily.length - 1))).toFixed(1)},${(60 - (d / dmax) * 56).toFixed(1)}`).join(' ');
 
 const tabs = [
-  { id: 'surv', label: 'Survie' },
-  { id: 'reg', label: 'Facteurs de risque' },
-  { id: 'dash', label: 'Suivi de collecte' },
+  { id: 'surv', label: Tr('Survie', 'Survival') },
+  { id: 'reg', label: Tr('Facteurs de risque', 'Risk factors') },
+  { id: 'dash', label: Tr('Suivi de collecte', 'Collection monitoring') },
 ];
 ---
 <div class="bench" data-bench>
-  <div class="bench__tabs" role="tablist" aria-label="Exemples de livrables">
+  <div class="bench__tabs" role="tablist" aria-label={Tr('Exemples de livrables', 'Examples of deliverables')}>
     {tabs.map((t, i) => (
       <button role="tab" id={`tab-${t.id}`} aria-controls={`pan-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
         {t.label}<i class="bench__bar"></i>
@@ -53,24 +57,24 @@ const tabs = [
   <div class="bench__stage">
     <!-- 1. Survie -->
     <section class="pan is-on" id="pan-surv" role="tabpanel" aria-labelledby="tab-surv">
-      <header><strong>Survie globale par groupe de traitement</strong><span>Kaplan-Meier · log-rank p &lt; 0,001</span></header>
+      <header><strong>{Tr('Survie globale par groupe de traitement', 'Overall survival by treatment group')}</strong><span>Kaplan-Meier · log-rank p &lt; {dec('0.001')}</span></header>
       <svg viewBox="0 0 480 270" aria-hidden="true">
         {[1, .9, .8, .7, .6, .5, .4].map((t) => (
-          <g class="ax"><line x1={KX0} x2={KX1} y1={ky(t)} y2={ky(t)} /><text x={KX0 - 8} y={ky(t) + 4} text-anchor="end">{t.toFixed(1).replace('.', ',')}</text></g>
+          <g class="ax"><line x1={KX0} x2={KX1} y1={ky(t)} y2={ky(t)} /><text x={KX0 - 8} y={ky(t) + 4} text-anchor="end">{dec(t.toFixed(1))}</text></g>
         ))}
         {[0, 12, 24, 36, 48, 60].map((t) => <text class="ax" x={kx(t)} y={KY1 + 18} text-anchor="middle">{t}</text>)}
-        <text class="ax" x={KX1} y={KY1 + 34} text-anchor="end">mois</text>
+        <text class="ax" x={KX1} y={KY1 + 34} text-anchor="end">{Tr('mois', 'months')}</text>
         <path class="ln ln--b" d={step(B)} pathLength="1" />
         <path class="ln ln--a" d={step(A)} pathLength="1" />
         {[7, 17, 24, 38, 46, 56].map((t) => <line class="cs cs--a" x1={kx(t)} x2={kx(t)} y1={ky(sAt(A, t)) - 4} y2={ky(sAt(A, t)) + 4} />)}
         {[8, 13, 25, 33, 49, 58].map((t) => <line class="cs cs--b" x1={kx(t)} x2={kx(t)} y1={ky(sAt(B, t)) - 4} y2={ky(sAt(B, t)) + 4} />)}
       </svg>
-      <footer><span class="k k--a">Groupe A</span><span class="k k--b">Groupe B</span><span class="hr">HR 0,46 [0,29–0,73]</span></footer>
+      <footer><span class="k k--a">{Tr('Groupe A', 'Group A')}</span><span class="k k--b">{Tr('Groupe B', 'Group B')}</span><span class="hr">HR {dec('0.46')} [{dec('0.29')}–{dec('0.73')}]</span></footer>
     </section>
 
     <!-- 2. Forest plot -->
     <section class="pan" id="pan-reg" role="tabpanel" aria-labelledby="tab-reg" hidden>
-      <header><strong>Facteurs associés au décès à 2 ans</strong><span>Régression logistique · OR ajustés [IC 95 %]</span></header>
+      <header><strong>{Tr('Facteurs associés au décès à 2 ans', 'Factors associated with death at 2 years')}</strong><span>{Tr('Régression logistique · OR ajustés [IC 95 %]', 'Logistic regression · adjusted OR [95% CI]')}</span></header>
       <svg viewBox="0 0 480 270" aria-hidden="true">
         <line class="ref" x1={fx(1)} x2={fx(1)} y1="14" y2="226" />
         {rows.map((r, i) => {
@@ -85,32 +89,32 @@ const tabs = [
             </g>
           );
         })}
-        {[0.25, 0.5, 1, 2, 4, 8].map((v) => <text class="ax" x={fx(v)} y="248" text-anchor="middle">{String(v).replace('.', ',')}</text>)}
-        <text class="ax" x={FX0} y="266">← protecteur</text>
-        <text class="ax" x={FX1} y="266" text-anchor="end">facteur de risque →</text>
+        {[0.25, 0.5, 1, 2, 4, 8].map((v) => <text class="ax" x={fx(v)} y="248" text-anchor="middle">{dec(String(v))}</text>)}
+        <text class="ax" x={FX0} y="266">{Tr('← protecteur', '← protective')}</text>
+        <text class="ax" x={FX1} y="266" text-anchor="end">{Tr('facteur de risque →', 'risk factor →')}</text>
       </svg>
     </section>
 
     <!-- 3. Suivi de collecte -->
     <section class="pan" id="pan-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
-      <header><strong>Enquête ménages · suivi en temps réel</strong><span>Mise à jour automatique depuis KoboToolbox</span></header>
+      <header><strong>{Tr('Enquête ménages · suivi en temps réel', 'Household survey · real-time monitoring')}</strong><span>{Tr('Mise à jour automatique depuis KoboToolbox', 'Updated automatically from KoboToolbox')}</span></header>
       <div class="dash">
         <div class="dash__kpi">
           <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
             <circle cx="60" cy="60" r="50" class="ring__bg" />
             <circle cx="60" cy="60" r="50" class="ring__fg" pathLength="100" style={`--p:${pct}`} />
           </svg>
-          <p class="dash__pct">{pct} %</p>
-          <p class="dash__lbl">{thousands(recus)} questionnaires sur {thousands(cible)}</p>
+          <p class="dash__pct">{pct}{Tr(' %', '%')}</p>
+          <p class="dash__lbl">{thousands(recus)} {Tr('questionnaires sur', 'questionnaires out of')} {thousands(cible)}</p>
           <svg viewBox="0 0 180 62" class="spark" aria-hidden="true"><path d={spark} pathLength="1" /></svg>
-          <p class="dash__lbl">Soumissions par jour</p>
+          <p class="dash__lbl">{Tr('Soumissions par jour', 'Submissions per day')}</p>
         </div>
         <ul class="dash__bars">
           {sites.map((s, i) => {
             const p = Math.round((s.v / s.c) * 100);
             return (
               <li style={`--w:${p}%; --d:${i * 70}ms`} class={p < 50 ? 'low' : ''}>
-                <span>{s.n}</span><b><i></i></b><em>{p} %</em>
+                <span>{s.n}</span><b><i></i></b><em>{p}{Tr(' %', '%')}</em>
               </li>
             );
           })}
@@ -118,7 +122,7 @@ const tabs = [
       </div>
     </section>
   </div>
-  <p class="bench__note">Exemples de livrables, données simulées</p>
+  <p class="bench__note">{Tr('Exemples de livrables, données simulées', 'Examples of deliverables, simulated data')}</p>
 </div>
 
 <script>

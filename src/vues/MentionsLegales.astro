@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { contact } from '../data/site.js';
+import { langueDe, traducteur, lienPour } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const en = lang === 'en';
+const T = traducteur(lang);
+const L = lienPour(lang);
+const versionFr = '/mentions-legales';
+---
+<Base
+  title={T('Mentions légales', 'Legal notice')}
+  description={T('Mentions légales du site cebistats.com : éditeur, responsable de la publication, contact, hébergeur, propriété intellectuelle.', 'Legal notice for cebistats.com: publisher, publication manager, contact, host, intellectual property.')}
+>
+  <PageHead kicker={T('Informations', 'Information')} title={T('Mentions légales', 'Legal notice')} />
+
+  <article class="wrap legal prose">
+    {en ? (
+    <>
+      <p class="legal__note">This English version is provided for information. If the two versions differ, the <a href={versionFr} hreflang="fr">French version</a> prevails.</p>
+      <h2>Publisher</h2>
+      <p>CEBI Stats (Cabinet d’Études Biostatistique et Informatique), Abidjan, Côte d’Ivoire.</p>
+      <p>Publication manager: 2KeyCee.</p>
+      <p>Email: <a href={`mailto:${contact.email}`}>{contact.email}</a><br />Phone: <a href={`tel:+${contact.phoneIntl}`}>{contact.phoneDisplay}</a></p>
+
+      <h2>Host</h2>
+      <p>Vercel Inc.<br />440 N Barranca Avenue #4133<br />Covina, CA 91723<br />United States</p>
+
+      <h2>Intellectual property</h2>
+      <p>The texts, visuals and tools on this site belong to CEBI Stats, unless otherwise stated. Any reproduction requires written permission.</p>
+
+      <h2>Examples and demos</h2>
+      <p>The tables, charts and dashboards marked as examples use simulated data.</p>
+
+      <h2>Personal data</h2>
+      <p>See the <a href={L('/confidentialite')}>privacy policy</a>.</p>
+    </>
+    ) : (
+    <>
+    <h2>Éditeur</h2>
+    <p>CEBI Stats, Cabinet d’Études Biostatistique et Informatique, Abidjan, Côte d’Ivoire.</p>
+    <p>Responsable de la publication : 2KeyCee.</p>
+    <p>E-mail : <a href={`mailto:${contact.email}`}>{contact.email}</a><br />Téléphone : <a href={`tel:+${contact.phoneIntl}`}>{contact.phoneDisplay}</a></p>
+
+    <h2>Hébergeur</h2>
+    <p>Vercel Inc.<br />440 N Barranca Avenue #4133<br />Covina, CA 91723<br />États-Unis</p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>Les textes, visuels et outils de ce site appartiennent à CEBI Stats, sauf mention contraire. Toute reproduction nécessite un accord écrit.</p>
+
+    <h2>Exemples et démonstrations</h2>
+    <p>Les tableaux, graphiques et tableaux de bord signalés comme exemples utilisent des données simulées.</p>
+
+    <h2>Données personnelles</h2>
+    <p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
+    </>
+    )}
+  </article>
+</Base>
+
+<style>
+  .legal { padding-bottom: 96px; }
+  .legal h2:first-child { margin-top: 0; }
+  .legal__note { padding: 12px 16px; background: var(--teal-50); border-radius: var(--radius); font-size: .95rem; }
+  .legal__note + h2 { margin-top: 32px; }
+</style>

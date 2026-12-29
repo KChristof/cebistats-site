@@ -1,0 +1,207 @@
+---
+// Page ciblée sur la recherche « analyse statistique Abidjan ». Aucune autre page ne reprend son title ni son H1.
+import Base from '../layouts/Base.astro';
+import { contact } from '../data/site.js';
+import { donnees } from '../data/donnees.js';
+import { langueDe, traducteur, lienPour } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const en = lang === 'en';
+const T = traducteur(lang);
+const L = lienPour(lang);
+const { whatsapp, projects } = donnees(lang);
+
+const waDevis = whatsapp(T('Bonjour CEBI Stats, je voudrais un devis pour une analyse statistique. Mon sujet : … Ma date limite : …', 'Hello CEBI Stats, I would like a quote for a statistical analysis. My topic: … My deadline: …'));
+
+const pourQui = T([
+  { t: 'Étudiants et doctorants', p: 'thèses de médecine, de pharmacie et d’odontostomatologie, mémoires.' },
+  { t: 'Chercheurs et équipes hospitalières', p: 'articles scientifiques, études cliniques et épidémiologiques.' },
+  { t: 'ONG et programmes de santé', p: 'enquêtes de terrain, suivi d’indicateurs, tableaux de bord.' },
+], [
+  { t: 'Students and doctoral candidates', p: 'medical, pharmacy and dental theses, dissertations.' },
+  { t: 'Researchers and hospital teams', p: 'scientific articles, clinical and epidemiological studies.' },
+  { t: 'NGOs and health programmes', p: 'field surveys, indicator monitoring, dashboards.' },
+]);
+const analyses = T([
+  { t: 'Statistiques descriptives', p: 'effectifs, moyennes, tableaux et graphiques.' },
+  { t: 'Tests comparatifs', p: 't de Student, ANOVA, Chi-2, Fisher, Mann-Whitney, Kruskal-Wallis.' },
+  { t: 'Régressions', p: 'linéaire, logistique et de Poisson, uni- et multivariées.' },
+  { t: 'Analyse de survie', p: 'Kaplan-Meier, log-rank, modèle de Cox.' },
+  { t: 'Préparation de l’étude', p: 'taille d’échantillon, puissance et plan d’analyse statistique.' },
+  { t: 'Aide à la discussion', p: 'interprétation, comparaison avec la littérature, plan commenté et relecture de votre texte.' },
+], [
+  { t: 'Descriptive statistics', p: 'counts, means, tables and charts.' },
+  { t: 'Comparison tests', p: 'Student’s t, ANOVA, chi-square, Fisher, Mann-Whitney, Kruskal-Wallis.' },
+  { t: 'Regressions', p: 'linear, logistic and Poisson, univariable and multivariable.' },
+  { t: 'Survival analysis', p: 'Kaplan-Meier, log-rank, Cox model.' },
+  { t: 'Study preparation', p: 'sample size, power and statistical analysis plan.' },
+  { t: 'Help with the discussion', p: 'interpretation, comparison with the literature, annotated outline and review of your text.' },
+]);
+const livrables = T([
+  'Une base de données nettoyée, avec les corrections tracées.',
+  'Des tableaux et figures prêts à intégrer.',
+  'Un rapport d’analyse interprété.',
+  'En option, avec un prix à part : les scripts R, SPSS ou Stata.',
+], [
+  'A cleaned database, with the corrections logged.',
+  'Tables and figures ready to insert.',
+  'An interpreted analysis report.',
+  'Optionally, priced separately: the R, SPSS or Stata scripts.',
+]);
+const etapes = T([
+  { t: 'Premier échange gratuit.', p: 'Vous présentez votre sujet, vos objectifs et votre date limite.' },
+  { t: 'Devis et délai.', p: 'Ils sont fixés avant le début du travail.' },
+  { t: 'Contrôle des données.', p: 'Nous repérons les doublons, les valeurs impossibles et les données manquantes.' },
+  { t: 'Analyse.', p: 'Chaque méthode est choisie selon vos objectifs et vos variables, puis validée avec vous.' },
+  { t: 'Restitution.', p: 'Nous vous expliquons les résultats pour que vous puissiez les défendre.' },
+], [
+  { t: 'Free first conversation.', p: 'You present your topic, your objectives and your deadline.' },
+  { t: 'Quotation and turnaround time.', p: 'Both are set before work begins.' },
+  { t: 'Data checks.', p: 'We identify duplicates, impossible values and missing data.' },
+  { t: 'Analysis.', p: 'Each method is chosen according to your objectives and your variables, then agreed with you.' },
+  { t: 'Reporting.', p: 'We explain the results so that you can defend them.' },
+]);
+// Études reprises de /realisations (même titre et mêmes méthodes, sans établissement ni nom)
+const etudes = ["cancer-sein", "cancer-col", "reanimation"]
+  .map((id) => projects.find((p) => p.id === id))
+  .filter(Boolean)
+  .map((p) => ({ t: p.title + ".", m: p.methods.filter((m) => m !== "R").join(", ") }));
+const faq = T([
+  {
+    q: 'Combien coûte une analyse statistique à Abidjan ?',
+    a: 'À partir de 75 000 FCFA pour un mémoire et de 100 000 FCFA pour une thèse. Le montant définitif dépend du volume de données et des analyses demandées. Le devis est gratuit.',
+    link: { href: '/tarifs', label: 'Voir les tarifs' },
+  },
+  { q: 'Combien de temps faut-il ?', a: 'Pour une thèse dont la base est déjà saisie, comptez en général 3 à 5 jours ouvrés. Le délai est toujours fixé avec vous avant de commencer.' },
+  { q: 'Je ne suis pas à l’aise avec les statistiques. Est-ce un problème ?', a: 'Non. Nous prenons en charge la partie technique et nous vous expliquons chaque résultat.' },
+  { q: 'Que faut-il préparer pour demander un devis ?', a: 'Votre protocole ou un résumé de la méthodologie, une description de votre base, même incomplète, et votre date limite. N’envoyez aucune donnée permettant d’identifier un patient.' },
+  { q: 'Travaillez-vous en dehors d’Abidjan ?', a: 'Oui. L’accompagnement se fait aussi à distance.' },
+], [
+  {
+    q: 'How much does a statistical analysis cost in Abidjan?',
+    a: 'From 75,000 FCFA for a dissertation and from 100,000 FCFA for a thesis. The final amount depends on the volume of data and the analyses requested. The quotation is free.',
+    link: { href: '/en/pricing', label: 'See pricing' },
+  },
+  { q: 'How long does it take?', a: 'For a thesis whose database has already been entered, it generally takes 3 to 5 working days. The turnaround time is always agreed with you before we start.' },
+  { q: 'I’m not comfortable with statistics. Is that a problem?', a: 'No. We take care of the technical side and explain every result to you.' },
+  { q: 'What should I prepare to request a quote?', a: 'Your protocol or a summary of the methodology, a description of your database, even if incomplete, and your deadline. Do not send any data that could identify a patient.' },
+  { q: 'Do you work outside Abidjan?', a: 'Yes. We can also support you remotely.' },
+]);
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title={T('Analyse statistique à Abidjan : thèses, études | CEBI Stats', 'Statistical analysis in Abidjan: theses, studies | CEBI Stats')}
+  description={T('Analyse statistique à Abidjan pour thèses, mémoires, articles et enquêtes : R, SPSS, Stata. Résultats expliqués, premier échange gratuit.', 'Statistical analysis in Abidjan for theses, dissertations, articles and surveys: R, SPSS, Stata. Results explained, free first conversation.')}
+  jsonLd={faqLd}
+>
+  <header class="ah">
+    <div class="wrap">
+      <h1>{T('Analyse statistique à Abidjan', 'Statistical analysis in Abidjan')}</h1>
+      <p class="lead ah__lead">{T('CEBI Stats réalise l’analyse statistique de vos thèses, mémoires, articles et enquêtes, à Abidjan et à distance. Vous recevez des résultats vérifiés, des tableaux prêts à intégrer et une explication claire de chaque chiffre.', 'CEBI Stats carries out the statistical analysis of your theses, dissertations, articles and surveys, in Abidjan and remotely. You receive checked results, tables ready to insert and a clear explanation of every figure.')}</p>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={waDevis} target="_blank" rel="noopener">{T('Demander un devis sur WhatsApp', 'Request a quote on WhatsApp')}</a>
+        <a class="btn btn--line" href={L('/realisations')}>{T('Voir les études menées', 'See our studies')}</a>
+      </div>
+      <p class="ah__note">{T('Premier échange gratuit · Prix affichés · Données confidentielles', 'Free first conversation · Published prices · Confidential data')}</p>
+    </div>
+  </header>
+
+  <div class="wrap ab">
+    <section aria-labelledby="h-qui">
+      <h2 id="h-qui">{en ? 'Who is it for?' : <>Pour qui&nbsp;?</>}</h2>
+      <ul class="defs">{pourQui.map((x) => <li><strong>{x.t}{en ? ':' : <>&nbsp;:</>}</strong> {x.p}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-analyses">
+      <h2 id="h-analyses">{T('Les analyses que nous réalisons', 'The analyses we carry out')}</h2>
+      <ul class="defs defs--2">{analyses.map((x) => <li><strong>{x.t}{en ? ':' : <>&nbsp;:</>}</strong> {x.p}</li>)}</ul>
+      {en
+        ? <p class="callout">We work with R, SPSS, Stata and Epi Info. Does your faculty require a particular software package? Tell us at the first conversation.</p>
+        : <p class="callout">Nous travaillons avec R, SPSS, Stata et Epi Info. Votre faculté impose un logiciel&nbsp;? Dites-le dès le premier échange.</p>}
+    </section>
+
+    <section aria-labelledby="h-recevez">
+      <h2 id="h-recevez">{T('Ce que vous recevez', 'What you receive')}</h2>
+      <ul class="ticks">{livrables.map((x) => <li>{x}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-deroule">
+      <h2 id="h-deroule">{en ? 'How does your statistical analysis work?' : <>Comment se déroule votre analyse statistique&nbsp;?</>}</h2>
+      <ol class="etapes">{etapes.map((x) => <li><strong>{x.t}</strong> {x.p}</li>)}</ol>
+      {en
+        ? <p class="suivi-note">You follow the progress of your project online, step by step. <a href="/suivi" hreflang="fr">Track my project</a> (in French)</p>
+        : <p class="suivi-note">Vous suivez l’avancement de votre projet en ligne, étape par étape. <a href="/suivi">Suivre mon projet</a></p>}
+    </section>
+
+    <section aria-labelledby="h-etudes">
+      <h2 id="h-etudes">{T('Des études menées dans la santé', 'Studies carried out in health')}</h2>
+      <ul class="etudes">
+        {etudes.map((x) => <li>{x.t}{x.m && <span>{x.m}</span>}</li>)}
+      </ul>
+      <p><a class="more" href={L('/realisations')}>{T('Voir toutes les réalisations →', 'See all projects →')}</a></p>
+    </section>
+
+    <section aria-labelledby="h-engagement">
+      <h2 id="h-engagement">{T('Notre engagement', 'Our commitment')}</h2>
+      {en && <p class="engage">Your data remains confidential: it is neither shared nor reused. We never alter data to obtain a significant result and we do not promise a distinction. We do not write the discussion or the conclusion for you: you remain the author of your work.</p>}
+      {!en && <p class="engage">Vos données restent confidentielles : elles ne sont ni partagées ni réutilisées. Nous ne modifions jamais des données pour obtenir un résultat significatif et nous ne promettons pas de mention. Nous ne rédigeons ni la discussion ni la conclusion à votre place : vous restez l’auteur de votre travail.</p>}
+    </section>
+
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">{T('Questions fréquentes', 'Frequently asked questions')}</h2>
+      <div class="faq">
+        {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}{f.link && <> <a href={f.link.href}>{f.link.label}</a></>}</p></details>)}
+      </div>
+    </section>
+
+    <section class="parlons" aria-labelledby="h-parlons">
+      <h2 id="h-parlons">{T('Parlons de votre étude', 'Let’s talk about your study')}</h2>
+      <p class="lead">{T('Envoyez-nous votre sujet et votre date limite. Le premier échange est gratuit.', 'Send us your topic and your deadline. The first conversation is free.')}</p>
+      {en ? (
+        <ul class="parlons__list">
+          <li>WhatsApp and phone: <a href={whatsapp()} target="_blank" rel="noopener">{contact.phoneDisplay}</a></li>
+          <li>Email: <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li>Form: <a href={L('/contact')}>request a quote online</a></li>
+          <li>Health theses: <a href={contact.validthese} target="_blank" rel="noopener" hreflang="fr">Discover ValidThèse</a> (in French)</li>
+        </ul>
+      ) : (
+        <ul class="parlons__list">
+          <li>WhatsApp et téléphone : <a href={whatsapp()} target="_blank" rel="noopener">{contact.phoneDisplay}</a></li>
+          <li>E-mail : <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li>Formulaire : <a href="/contact">demander un devis en ligne</a></li>
+          <li>Thèses en santé : <a href={contact.validthese} target="_blank" rel="noopener">Découvrir ValidThèse</a></li>
+        </ul>
+      )}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ah { padding: clamp(48px, 7vw, 96px) 0 clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
+  .ah h1 { max-width: 16ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .ah__lead { margin-bottom: 28px; }
+  .ah__note { margin: 20px 0 0; font-size: .9rem; color: var(--muted); }
+  .ab { display: grid; gap: clamp(48px, 6vw, 72px); padding-bottom: 96px; }
+  .ab > section { max-width: 860px; }
+  .ab h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .defs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .defs li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .defs--2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .callout { margin: 20px 0 0; padding: 16px 20px; background: var(--teal-50); border-left: 3px solid var(--teal); color: var(--ink); }
+  .ticks { list-style: none; margin: 0; padding: 0; }
+  .ticks li { padding: 10px 0 10px 26px; border-bottom: 1px solid var(--line); position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 10px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+  .etapes { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
+  .etapes li::marker { font-weight: 700; color: var(--teal-700); }
+  .suivi-note { margin: 18px 0 0; padding: 12px 16px; background: var(--teal-50); border-radius: var(--radius); color: var(--ink); }
+  .etudes { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--ink); }
+  .etudes li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+  .etudes span { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); margin-top: 2px; }
+  .engage { font-size: 1.1rem; color: var(--ink); max-width: 65ch; margin: 0; }
+  .parlons { padding: clamp(24px, 4vw, 40px); border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+  .parlons__list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  @media (max-width: 720px) { .defs--2 { grid-template-columns: 1fr; } }
+</style>

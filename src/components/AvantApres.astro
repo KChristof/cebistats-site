@@ -1,47 +1,69 @@
 ---
 // Avant / après : une base de terrain et la même base prête pour l'analyse, avec le journal des
 // corrections. Exemple fixe, sans animation, lisible par les lecteurs d'écran. Données simulées.
-const colonnes = ['id', 'âge', 'sexe', 'poids', 'issue'];
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
+const colonnes = T(['id', 'âge', 'sexe', 'poids', 'issue'], ['id', 'age', 'sex', 'weight', 'outcome']);
 
 // c : classe de la cellule (bad = anomalie, ok = corrigée, na = laissée manquante)
-const brute = [
+const brute = T([
   { cells: ['0412', '34', 'F', '61', 'guéri'] },
   { cells: ['0413', ['345', 'bad'], 'féminin', '58', 'Guéri'] },
   { cells: ['0413', '345', 'féminin', '58', 'Guéri'], dup: true },
   { cells: ['0414', '51', ['2', 'bad'], ['', 'bad'], 'décédé'] },
   { cells: ['0415', '28', 'M', ['6,8', 'bad'], 'gueri'] },
   { cells: ['0416', '47', 'm', '74', ['?', 'bad']] },
-];
-const propre = [
+], [
+  { cells: ['0412', '34', 'F', '61', 'recovered'] },
+  { cells: ['0413', ['345', 'bad'], 'female', '58', 'Recovered'] },
+  { cells: ['0413', '345', 'female', '58', 'Recovered'], dup: true },
+  { cells: ['0414', '51', ['2', 'bad'], ['', 'bad'], 'died'] },
+  { cells: ['0415', '28', 'M', ['6.8', 'bad'], 'recoverd'] },
+  { cells: ['0416', '47', 'm', '74', ['?', 'bad']] },
+]);
+const propre = T([
   { cells: ['0412', '34', 'F', '61', 'Guérison'] },
   { cells: ['0413', ['34', 'ok'], ['F', 'ok'], '58', ['Guérison', 'ok']] },
   { cells: ['0414', '51', ['F', 'ok'], ['NA', 'na'], 'Décès'] },
   { cells: ['0415', '28', 'M', ['68', 'ok'], ['Guérison', 'ok']] },
   { cells: ['0416', '47', ['M', 'ok'], '74', ['NA', 'na']] },
-];
-const journal = [
+], [
+  { cells: ['0412', '34', 'F', '61', 'Recovery'] },
+  { cells: ['0413', ['34', 'ok'], ['F', 'ok'], '58', ['Recovery', 'ok']] },
+  { cells: ['0414', '51', ['F', 'ok'], ['NA', 'na'], 'Death'] },
+  { cells: ['0415', '28', 'M', ['68', 'ok'], ['Recovery', 'ok']] },
+  { cells: ['0416', '47', ['M', 'ok'], '74', ['NA', 'na']] },
+]);
+const journal = T([
   ['0413, âge', '345 → 34, corrigé après retour à la fiche'],
   ['0415, poids', '6,8 → 68, corrigé après retour à la fiche'],
   ['0414, sexe', '2 → F, selon le dictionnaire des variables'],
   ['0414, poids, et 0416, issue', 'laissés manquants (NA), information introuvable'],
   ['0413', 'doublon retiré'],
-];
+], [
+  ['0413, age', '345 → 34, corrected after checking the paper form'],
+  ['0415, weight', '6.8 → 68, corrected after checking the paper form'],
+  ['0414, sex', '2 → F, according to the data dictionary'],
+  ['0414, weight, and 0416, outcome', 'left missing (NA), information not found'],
+  ['0413', 'duplicate removed'],
+]);
 const cell = (c) => (Array.isArray(c) ? { v: c[0], cls: c[1] } : { v: c, cls: undefined });
 ---
 <section class="section aa" aria-labelledby="aa-titre">
   <div class="wrap">
-    <h2 id="aa-titre">Ce que devient votre base entre nos mains</h2>
-    <p class="aa__note">Exemple, données simulées.</p>
+    <h2 id="aa-titre">{T('Ce que devient votre base entre nos mains', 'What happens to your database in our hands')}</h2>
+    <p class="aa__note">{T('Exemple, données simulées.', 'Example, simulated data.')}</p>
 
     <div class="aa__grid">
       <figure class="aa__fig">
         <table>
-          <caption><span class="aa__fichier">base_terrain_v3_FINAL(2).xlsx</span> <span class="aa__etat aa__etat--bad">Avant : 5 anomalies, 1 doublon</span></caption>
+          <caption><span class="aa__fichier">base_terrain_v3_FINAL(2).xlsx</span> <span class="aa__etat aa__etat--bad">{T('Avant : 5 anomalies, 1 doublon', 'Before: 5 anomalies, 1 duplicate')}</span></caption>
           <thead><tr>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {brute.map((r) => (
               <tr class={r.dup ? 'dup' : undefined}>
-                {r.cells.map((c) => { const { v, cls } = cell(c); return <td class={cls}>{v === '' ? <span class="visually-hidden">vide</span> : v}</td>; })}
+                {r.cells.map((c) => { const { v, cls } = cell(c); return <td class={cls}>{v === '' ? <span class="visually-hidden">{T('vide', 'empty')}</span> : v}</td>; })}
               </tr>
             ))}
           </tbody>
@@ -50,7 +72,7 @@ const cell = (c) => (Array.isArray(c) ? { v: c[0], cls: c[1] } : { v: c, cls: un
 
       <figure class="aa__fig">
         <table>
-          <caption><span class="aa__fichier">base_analyse.csv</span> <span class="aa__etat aa__etat--ok">Après : prête pour l’analyse</span></caption>
+          <caption><span class="aa__fichier">base_analyse.csv</span> <span class="aa__etat aa__etat--ok">{T('Après : prête pour l’analyse', 'After: ready for analysis')}</span></caption>
           <thead><tr>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {propre.map((r) => (
@@ -60,8 +82,8 @@ const cell = (c) => (Array.isArray(c) ? { v: c[0], cls: c[1] } : { v: c, cls: un
         </table>
 
         <figcaption class="aa__journal">
-          <p class="aa__journal-t">Journal des corrections</p>
-          <ul>{journal.map(([q, quoi]) => <li><strong>{q}</strong> : {quoi}</li>)}</ul>
+          <p class="aa__journal-t">{T('Journal des corrections', 'Correction log')}</p>
+          <ul>{journal.map(([q, quoi]) => <li><strong>{q}</strong>{T(' : ', ': ')}{quoi}</li>)}</ul>
         </figcaption>
       </figure>
     </div>

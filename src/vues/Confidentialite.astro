@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { contact } from '../data/site.js';
+import { langueDe, traducteur, lienPour } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const en = lang === 'en';
+const T = traducteur(lang);
+const L = lienPour(lang);
+const versionFr = '/confidentialite';
+---
+<Base
+  title={T('Politique de confidentialité', 'Privacy policy')}
+  description={T('Comment CEBI Stats traite vos données : demandes de devis, bases de données confiées, prestataires techniques, durée de conservation et vos droits.', 'How CEBI Stats handles your data: quote requests, databases entrusted to us, technical providers, retention period and your rights.')}
+>
+  <PageHead kicker={T('Vos données', 'Your data')} title={T('Politique de confidentialité', 'Privacy policy')} />
+
+  <article class="wrap legal prose">
+    {en ? (
+    <>
+      <p class="legal__note">This English version is provided for information. If the two versions differ, the <a href={versionFr} hreflang="fr">French version</a> prevails.</p>
+      <h2>Who handles your data</h2>
+      <p>CEBI Stats, a consultancy based in Abidjan. Contact: <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+
+      <h2>What we receive</h2>
+      <p>The information you send us by form, email or WhatsApp: name, contact details, description of the project. For an assignment, we also receive your database.</p>
+      <p>The quote request form does not store anything on this site: it prepares your message, then opens it in your email app or in WhatsApp. We only receive your request when you send it.</p>
+
+      <h2>Why</h2>
+      <p>To answer your request, draw up a quotation and carry out the assignment. Your data is neither sold nor reused for another project.</p>
+
+      <h2>Your databases</h2>
+      <p>We prefer to work on anonymised databases. Remove names, phone numbers and record numbers before sending. At the end of the assignment, your files are deleted at your request.</p>
+
+      <h2>Technical services</h2>
+      <p>The site and the email service rely on technical providers:</p>
+      <ul>
+        <li><strong>Vercel</strong> hosts the site. Like any host, it processes visitors’ IP addresses to display the pages and protect the site against attacks. When it checks that a visitor is not a robot, it may set a technical security cookie.</li>
+        <li><strong>Google Fonts</strong> provides the typefaces: your browser downloads them from Google’s servers, which receive your IP address.</li>
+        <li><strong>Hostinger</strong> hosts the {contact.email} mailbox, from which the project tracking emails are also sent.</li>
+        <li><strong>Neon</strong> hosts the project tracking database.</li>
+      </ul>
+      <p>If you write to us on WhatsApp, WhatsApp’s rules also apply.</p>
+
+      <h2>Project tracking</h2>
+      <p>To show you the progress of your analysis, we record your name, your email address if you gave it to us, the service, the steps, the dates and our messages. This information is deleted 6 months after the end of the project, or earlier at your request.</p>
+      <p>Your access code is never stored in plain text. The tracking page contains no analysis results, no patient data and no research topic.</p>
+
+      <h2>Cookies and audience measurement</h2>
+      <p>This site uses no audience measurement tool and sets no advertising cookies. The tracking page uses a session cookie, needed to keep you signed in for 30 minutes at most.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to access, correct or delete your data by writing to <a href={`mailto:${contact.email}`}>{contact.email}</a>. The protection of personal data in Côte d’Ivoire is governed by Law No. 2013-450 of 19 June 2013. The competent authority is ARTCI.</p>
+    </>
+    ) : (
+    <>
+    <h2>Qui traite vos données</h2>
+    <p>CEBI Stats, cabinet basé à Abidjan. Contact : <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+
+    <h2>Ce que nous recevons</h2>
+    <p>Les informations que vous nous envoyez par formulaire, e-mail ou WhatsApp : nom, coordonnées, description du projet. Pour une prestation, nous recevons aussi votre base de données.</p>
+    <p>Le formulaire de demande de devis n’enregistre rien sur ce site : il prépare votre message, puis l’ouvre dans votre messagerie ou dans WhatsApp. Nous ne recevons votre demande que lorsque vous l’envoyez.</p>
+
+    <h2>Pourquoi</h2>
+    <p>Pour répondre à votre demande, établir un devis et réaliser la prestation. Vos données ne sont ni vendues ni réutilisées pour un autre projet.</p>
+
+    <h2>Vos bases de données</h2>
+    <p>Nous travaillons de préférence sur des bases anonymisées. Retirez les noms, les numéros de téléphone et les numéros de dossier avant l’envoi. En fin de prestation, vos fichiers sont supprimés à votre demande.</p>
+
+    <h2>Services techniques</h2>
+    <p>Le site et la messagerie s’appuient sur des prestataires techniques :</p>
+    <ul>
+      <li><strong>Vercel</strong> héberge le site. Comme tout hébergeur, il traite l’adresse IP des visiteurs pour afficher les pages et protéger le site contre les attaques. Lorsqu’il vérifie qu’un visiteur n’est pas un robot, il peut déposer un cookie technique de sécurité.</li>
+      <li><strong>Google Fonts</strong> fournit les polices de caractères : votre navigateur les télécharge depuis les serveurs de Google, qui reçoivent votre adresse IP.</li>
+      <li><strong>Hostinger</strong> héberge la messagerie {contact.email}, d’où partent aussi les e-mails du suivi de projet.</li>
+      <li><strong>Neon</strong> héberge la base de données du suivi de projet.</li>
+    </ul>
+    <p>Si vous nous écrivez sur WhatsApp, les règles de WhatsApp s’appliquent aussi.</p>
+
+    <h2>Suivi de projet</h2>
+    <p>Pour vous montrer l’avancement de votre analyse, nous enregistrons votre nom, votre adresse e-mail si vous nous l’avez donnée, la prestation, les étapes, les dates et nos messages. Ces informations sont supprimées 6 mois après la fin du projet, ou plus tôt à votre demande.</p>
+    <p>Votre code d’accès n’est jamais conservé en clair. La page de suivi ne contient ni résultat d’analyse, ni donnée de patient, ni thème de recherche.</p>
+
+    <h2>Cookies et mesure d’audience</h2>
+    <p>Ce site n’utilise aucun outil de mesure d’audience et ne dépose aucun cookie publicitaire. La page de suivi utilise un cookie de session, nécessaire pour vous garder connecté pendant 30 minutes au plus.</p>
+
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander l’accès à vos données, leur correction ou leur suppression en écrivant à <a href={`mailto:${contact.email}`}>{contact.email}</a>. La protection des données personnelles est encadrée en Côte d’Ivoire par la loi n° 2013-450 du 19 juin 2013. L’autorité compétente est l’ARTCI.</p>
+    </>
+    )}
+  </article>
+</Base>
+
+<style>
+  .legal { padding-bottom: 96px; }
+  .legal h2:first-child { margin-top: 0; }
+  .legal__note { padding: 12px 16px; background: var(--teal-50); border-radius: var(--radius); font-size: .95rem; }
+  .legal__note + h2 { margin-top: 32px; }
+</style>
