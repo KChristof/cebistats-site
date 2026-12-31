@@ -30,10 +30,10 @@ const rows = limit ? tarifs.slice(0, limit) : tarifs;
 <style>
   .tt { border-top: 1px solid var(--ink); }
   table { width: 100%; border-collapse: collapse; }
-  thead th { text-align: left; font-size: .85rem; font-weight: 600; color: var(--muted); padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+  thead th { text-align: left; font-size: var(--t-petit); font-weight: 600; color: var(--muted); padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
   tbody th, tbody td { text-align: left; vertical-align: top; padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); }
-  tbody th { font-family: var(--display); font-stretch: 104%; font-weight: 600; color: var(--ink); font-size: 1.05rem; width: 32%; }
-  tbody td { color: var(--muted); font-size: .97rem; }
+  tbody th { font-family: var(--display); font-stretch: 104%; font-weight: 600; color: var(--ink); font-size: var(--t-corps); width: 32%; }
+  tbody td { color: var(--muted); font-size: var(--t-corps); }
   tbody td.tt__prix { color: var(--ink); font-weight: 600; white-space: nowrap; text-align: right; padding-right: 0; width: 1%; }
   thead th:last-child { text-align: right; padding-right: 0; }
 

@@ -1,0 +1,89 @@
+---
+// Courbe de Kaplan-Meier annotée. Données simulées (tirage fixe) ; survie, effectifs à risque et p sont calculés
+// à la compilation par la bibliothèque de calcul du site.
+import { kaplanMeier, logrank } from '../lib/stats/tests.js';
+import { langueDe, traducteur } from '../lib/langue.js';
+const lang = langueDe(Astro.url.pathname);
+const T = traducteur(lang);
+const nb = (x: number, d: number) => (lang === 'en' ? x.toFixed(d) : x.toFixed(d).replace('.', ','));
+
+const FIN = 60, N = 80;
+let graine = 19;
+const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+const groupes = [0.0042, 0.0125].map((taux) => {
+  const temps: number[] = [], ev: number[] = [];
+  for (let i = 0; i < N; i++) {
+    const deces = -Math.log(1 - alea()) / taux, sortie = 14 + alea() * 70;
+    temps.push(Math.max(1, Math.round(Math.min(deces, sortie, FIN))));
+    ev.push(deces <= sortie && deces <= FIN ? 1 : 0);
+  }
+  return { temps, ev };
+});
+const km = groupes.map((g) => kaplanMeier(g.temps, g.ev));
+const pLr = logrank(groupes).p;
+const survie = (g: number, t: number) => km[g].pts.filter((q: any) => q.t <= t).at(-1)?.S ?? 1;
+const aRisque = (g: number, t: number) => groupes[g].temps.filter((v) => v >= t).length;
+const pc = (x: number) => `${Math.round(100 * x)}${T(' %', '%')}`;
+const REPERE = 36, mois = [0, 12, 24, 36, 48, 60];
+// Repère 1 : la plus haute marche du groupe B après 12 mois. Repère 2 : une sortie d'étude isolée du groupe A.
+const marche = km[1].pts.filter((q: any) => q.d && q.t > 12 && q.t < 30).sort((a: any, b: any) => b.d - a.d || a.t - b.t)[0];
+const censure = km[0].pts.filter((q: any) => q.cens && q.t > 40 && q.t < 58)[0];
+
+// Deux dessins : large, et étroit pour le téléphone, pour garder un texte lisible sans le réduire
+const dessins = [{ c: 'l', W: 480, H: 350, f: 15.5 }, { c: 'p', W: 320, H: 310, f: 13.5 }].map((d) => {
+  const G = d.c === 'l' ? 56 : 52, D = d.W - 14, haut = 14, bas = d.H - 86;
+  const x = (t: number) => G + (t / FIN) * (D - G), y = (s: number) => haut + (1 - s) * (bas - haut);
+  const trace = (g: number) => km[g].pts.filter((q: any) => q.d).reduce((a: string, q: any) => `${a}H${x(q.t).toFixed(1)}V${y(q.S).toFixed(1)}`, `M${x(0)},${y(1)}`) + `H${x(FIN)}`;
+  return { ...d, G, D, haut, bas, x, y, trace };
+});
+---
+<figure class="km" aria-labelledby="km-titre">
+  <p class="km__t" id="km-titre">{T('Survie selon le groupe de traitement', 'Survival by treatment group')}</p>
+  {dessins.map((d) => (
+    <svg class={`km__${d.c}`} viewBox={`0 0 ${d.W} ${d.H}`} style={`font-size:${d.f}px`} aria-hidden="true">
+      {[0, .25, .5, .75, 1].map((s) => <><line class="g" x1={d.G} x2={d.D} y1={d.y(s)} y2={d.y(s)} /><text x={d.G - 8} y={d.y(s) + 5} text-anchor="end">{Math.round(s * 100)}{T(' %', '%')}</text></>)}
+      <line class="rep" x1={d.x(REPERE)} x2={d.x(REPERE)} y1={d.haut} y2={d.bas} />
+      <path class="b" d={d.trace(1)} /><path class="a" d={d.trace(0)} />
+      {km.map((k, g) => k.pts.filter((q: any) => q.cens).map((q: any) => <line class={g ? 'cb' : 'ca'} x1={d.x(q.t)} x2={d.x(q.t)} y1={d.y(q.S) - 5} y2={d.y(q.S) + 5} />))}
+      {[0, 1].map((g) => <circle class={g ? 'pb' : 'pa'} cx={d.x(REPERE)} cy={d.y(survie(g, REPERE))} r="4.5" />)}
+      <g class="n"><circle cx={d.x(marche.t)} cy={d.y(marche.S) + 24} r="11" /><text x={d.x(marche.t)} y={d.y(marche.S) + 29} text-anchor="middle">1</text></g>
+      <g class="n"><circle cx={d.x(censure.t)} cy={d.y(censure.S) - 23} r="11" /><text x={d.x(censure.t)} y={d.y(censure.S) - 18} text-anchor="middle">2</text></g>
+      <g class="n"><circle cx={d.x(REPERE)} cy={d.bas - 18} r="11" /><text x={d.x(REPERE)} y={d.bas - 13} text-anchor="middle">3</text></g>
+      {mois.map((m) => <text x={d.x(m)} y={d.bas + 20} text-anchor="middle">{m}</text>)}
+      <text class="q" x="0" y={d.bas + 42}>{T('Patients encore suivis, par mois', 'Patients still followed, by month')}</text>
+      {[0, 1].map((g) => mois.map((m) => <text class={g ? 'tb' : 'ta'} x={d.x(m)} y={d.bas + 62 + g * 19} text-anchor="middle">{aRisque(g, m)}</text>))}
+    </svg>
+  ))}
+  <p class="km__leg"><span class="ka">{T('Groupe A', 'Group A')}</span><span class="kb">{T('Groupe B', 'Group B')}</span><span>{T('Test du log-rank', 'Log-rank test')}{T(' : ', ': ')}p = {nb(pLr, 3)}</span></p>
+  <ol class="km__lec">
+    <li>{T('Chaque marche correspond à un ou plusieurs décès.', 'Each step down marks one or more deaths.')}</li>
+    <li>{T('Chaque trait vertical est un patient encore en vie à sa dernière visite.', 'Each tick is a patient still alive at their last visit.')}</li>
+    <li>{T(`À ${REPERE} mois, la survie est de ${pc(survie(0, REPERE))} dans le groupe A et de ${pc(survie(1, REPERE))} dans le groupe B.`, `At ${REPERE} months, survival is ${pc(survie(0, REPERE))} in group A and ${pc(survie(1, REPERE))} in group B.`)}</li>
+  </ol>
+  <figcaption>{T('Exemple simulé, sans lien avec les études présentées.', 'Simulated example, unrelated to the studies shown.')}</figcaption>
+</figure>
+
+<style>
+  .km { margin: 0; }
+  .km__t { font-weight: 600; color: var(--ink); margin: 0 0 10px; }
+  svg { width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .km__p { display: none; }
+  text { fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .g { stroke: var(--line); }
+  .rep { stroke: var(--ink); stroke-dasharray: 4 4; }
+  .a, .b { fill: none; stroke-width: 2.8; stroke-linejoin: round; }
+  .a, .ca { stroke: var(--navy); } .b, .cb { stroke: var(--teal); }
+  .ca, .cb { stroke-width: 1.6; }
+  .pa { fill: var(--navy); } .pb { fill: var(--teal); }
+  .pa, .pb { stroke: var(--bg); stroke-width: 2; }
+  .n circle { fill: var(--ink); } .n text { fill: #fff; font-weight: 700; font-size: 14.5px; }
+  .q { fill: var(--ink); font-weight: 600; }
+  .ta { fill: var(--navy); } .tb { fill: var(--teal-700); }
+  .km__leg { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 14px; font-size: var(--t-petit); color: var(--ink); }
+  .ka::before, .kb::before { content: ''; display: inline-block; width: 18px; height: 3px; margin-right: 8px; vertical-align: middle; background: var(--navy); }
+  .kb::before { background: var(--teal); }
+  .km__lec { margin: 0; padding: 14px 0 0 1.3em; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: var(--t-petit); }
+  .km__lec li::marker { font-weight: 700; color: var(--ink); }
+  figcaption { margin-top: 12px; font-size: var(--t-petit); color: var(--muted); }
+  @media (max-width: 640px) { .km__l { display: none; } .km__p { display: block; } }
+</style>

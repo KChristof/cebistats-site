@@ -62,7 +62,7 @@ const { compact = false } = Astro.props;
     : ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   const ZONES = ['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E', 'Zone F'];
   const nomZone = (z: string) => (EN ? z.replace('Zone', 'Area') : z);
-  const pc = T(' %', '%');
+  const pc = T('\u00a0%', '%');
   // Générateur pseudo-aléatoire déterministe : mêmes chiffres à chaque visite
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -112,13 +112,14 @@ const { compact = false } = Astro.props;
 
       // Courbe
       const svg = root.querySelector('.dd__line')!;
-      const W = 520, H = 220, L = 34, R = 10, Tp = 12, B = 26;
+      const W = Math.max(240, Math.round(svg.clientWidth) || 520), H = 230, L = 36, R = 12, Tp = 12, B = 28;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const lo = ind === 'cov' ? 50 : 0, hi = ind === 'cov' ? 100 : 25;
       const X = (m: number) => L + (m / 11) * (W - L - R);
       const Y = (v: number) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
       const grid = (ind === 'cov' ? [50, 60, 70, 80, 90, 100] : [0, 5, 10, 15, 20, 25])
         .map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('');
-      const months = MONTHS.map((m, i) => i % 2 === 0 ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${m}</text>` : '').join('');
+      const months = MONTHS.map((m, i) => i % (W < 420 ? 3 : 2) === 0 ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${m}</text>` : '').join('');
       const pts = series.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
       const shade = `<rect x="${X(0)}" width="${X(from) - X(0)}" y="${Tp}" height="${H - Tp - B}" class="off"/>`;
       const tgt = TARGET[ind];
@@ -138,26 +139,29 @@ const { compact = false } = Astro.props;
     }
     root.querySelectorAll('select').forEach((s) => s.addEventListener('change', render));
     render();
+    // Redessinée seulement si la largeur change (rotation du téléphone, fenêtre redimensionnée)
+    let large = root.querySelector('.dd__line')!.clientWidth;
+    new ResizeObserver(([e]) => { const l = Math.round(e.contentRect.width); if (l && Math.abs(l - large) > 4) { large = l; render(); } }).observe(root.querySelector('.dd__line')!);
   });
 </script>
 
 <style>
-  .dd { background: var(--surface); color: var(--text); border-radius: 10px; border: 1px solid var(--line); padding: clamp(16px, 3vw, 28px); }
+  .dd { background: var(--surface); color: var(--text); border-radius: var(--r-l); border: 1px solid var(--line); padding: clamp(16px, 3vw, 28px); }
   .dd__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  .dd__title { font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: 1.15rem; color: var(--ink); margin: 0; }
-  .dd__sub { margin: 2px 0 0; font-size: .8rem; color: var(--muted); }
+  .dd__title { font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: var(--t-titre-s); color: var(--ink); margin: 0; }
+  .dd__sub { margin: 2px 0 0; font-size: var(--t-note); color: var(--muted); }
   .dd__filters { display: flex; gap: 10px; flex-wrap: wrap; }
-  .dd__filters label { display: grid; gap: 3px; font-size: .74rem; font-weight: 600; color: var(--muted); }
-  .dd__filters select { font: 500 .88rem var(--sans); color: var(--ink); padding: 7px 28px 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fafbfc; }
-  .dd__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
-  .kpi { background: #fafbfc; padding: 14px 16px; display: grid; gap: 2px; }
-  .kpi span { font-family: var(--display); font-stretch: 108%; font-weight: 800; font-size: 1.55rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dd__filters label { display: grid; gap: 3px; font-size: var(--t-note); font-weight: 600; color: var(--muted); }
+  .dd__filters select { font: 500 var(--t-petit) var(--sans); color: var(--ink); min-height: 44px; padding: 7px 28px 7px 10px; border: 1px solid #8a9dac; border-radius: var(--r-s); background: var(--surface); }
+  .dd__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 24px; border-block: 1px solid var(--line); padding: 16px 0; margin-bottom: 24px; }
+  .kpi { display: grid; gap: 2px; align-content: start; }
+  .kpi span { font-family: var(--display); font-stretch: 108%; font-weight: 800; font-size: var(--t-titre-m); color: var(--ink); font-variant-numeric: tabular-nums; }
   .kpi span.up { color: #1f7a4a; } .kpi span.down { color: #b42318; }
-  .kpi small { font-size: .78rem; color: var(--muted); }
-  .dd__charts { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
-  .dd__panel { border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
-  .dd__ph { font-size: .85rem; font-weight: 600; color: var(--ink); margin: 0 0 8px; }
-  .dd__line { width: 100%; height: auto; font: 10.5px var(--sans); }
+  .kpi small { font-size: var(--t-note); color: var(--muted); }
+  .dd__charts { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px clamp(24px, 3vw, 44px); }
+  .dd__panel { min-width: 0; }
+  .dd__ph { font-size: var(--t-petit); font-weight: 600; color: var(--ink); margin: 0 0 8px; }
+  .dd__line { width: 100%; height: auto; font: 13px var(--sans); }
   .dd__line :global(text) { fill: var(--muted); }
   .dd__line :global(.g) { stroke: #edf1f4; }
   .dd__line :global(.off) { fill: #f3f5f7; }
@@ -167,16 +171,16 @@ const { compact = false } = Astro.props;
   .dd__line :global(.pt) { fill: #fff; stroke: var(--navy); stroke-width: 2; }
   @keyframes ddraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .dd__bars { list-style: none; margin: 0; padding: 4px 0 0; display: grid; gap: 14px; }
-  .dd__bars :global(li) { display: grid; grid-template-columns: 54px 1fr 50px; gap: 10px; align-items: center; font-size: .84rem; transition: opacity .3s; }
+  .dd__bars :global(li) { display: grid; grid-template-columns: 56px 1fr max-content; gap: 10px; align-items: center; font-size: var(--t-petit); transition: opacity .3s; }
   .dd__bars :global(li.dim) { opacity: .35; }
-  .dd__bars :global(b) { position: relative; height: 12px; background: #edf1f4; border-radius: 2px; }
-  .dd__bars :global(i) { display: block; height: 100%; background: var(--teal); border-radius: 2px; transition: width .6s cubic-bezier(.3,.7,.2,1); }
+  .dd__bars :global(b) { position: relative; height: 12px; background: #edf1f4; border-radius: var(--r-s); }
+  .dd__bars :global(i) { display: block; height: 100%; background: var(--teal); border-radius: var(--r-s); transition: width .6s cubic-bezier(.3,.7,.2,1); }
   .dd__bars :global(li.bad i) { background: #d9822b; }
   .dd__bars :global(u) { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
-  .dd__bars :global(em) { font-style: normal; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dd__bars :global(em) { min-width: 4.2em; white-space: nowrap; font-style: normal; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
   @media (max-width: 860px) {
     .dd__kpis { grid-template-columns: 1fr 1fr; }
     .dd__charts { grid-template-columns: 1fr; }
   }
-  @media (max-width: 480px) { .kpi span { font-size: 1.3rem; } }
+  @media (max-width: 560px) { .dd__filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .dd__filters select { width: 100%; padding-inline: 8px 2px; } .dd__filters label:nth-child(2) { grid-row: 1; grid-column: 1 / -1; } }
 </style>

@@ -1,10 +1,13 @@
 ---
+import { langueDe, traducteur } from '../lib/langue.js';
 // Scène 3D de l'accueil : des données en vrac deviennent une base contrôlée, puis deux courbes de survie.
 // Survie en dixièmes, par période. Données simulées.
+// Ordinateur : three.js arrive après le chargement de la page, quand la scène est à l'écran. Téléphone : une image fixe,
+// et three.js seulement si le visiteur touche l'un des trois états.
 const A = [10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8];
 const B = [10, 9, 9, 8, 7, 7, 6, 6, 6, 5, 5, 5];
-const marches = (v: number[]) => v.reduce((d, h, i) => `${d}${i ? 'V' : 'M20,'}${230 - h * 20}H${20 + (i + 1) * 36}`, '');
-import { langueDe, traducteur } from '../lib/langue.js';
+const fichiers = import.meta.glob<{ default: string }>('../assets/rendus/*.avif', { query: '?url', eager: true });
+const image = (n: string, l: number) => fichiers[`../assets/rendus/${n}-${l}.avif`].default;
 const T = traducteur(langueDe(Astro.url.pathname));
 const etats = T(['Base brute', 'Base contrôlée', 'Résultat'], ['Raw data', 'Checked data', 'Result']);
 const groupes = T(['Groupe A', 'Groupe B'], ['Group A', 'Group B']);
@@ -19,14 +22,15 @@ const textes = T([
   'The same data, analysed: the survival of two groups of patients over time. Simulated data.',
 ]);
 ---
-<div class="s3" data-scene3d data-a={A.join()} data-b={B.join()} data-textes={JSON.stringify(textes)}>
+<div class="s3" data-scene3d data-etat="2" data-a={A.join()} data-b={B.join()} data-textes={JSON.stringify(textes)}>
   <div class="s3__vue" role="img" aria-label={T('Des cubes en vrac se rangent en base de données, puis forment deux courbes de survie en escalier.', 'Loose cubes line up into a database, then form two stepped survival curves.')}>
-    <!-- Version 2D : sans JavaScript, sans WebGL ou en mode économie de données -->
-    <svg class="s3__plan" viewBox="0 0 470 250" aria-hidden="true">
-      <path d="M20,20V230H456" class="s3__axe" />
-      <path d={marches(A)} class="s3__a" /><path d={marches(B)} class="s3__b" />
-      <text x="452" y="60" text-anchor="end">{groupes[0]}</text><text x="452" y="120" text-anchor="end">{groupes[1]}</text>
-    </svg>
+    <!-- Images fixes tirées de la scène : seules sur téléphone, sans WebGL ou en économie de données ; en attente ailleurs -->
+    <div class="s3__cadre" aria-hidden="true">
+      {['brute', 'controlee', 'resultat'].map((n) => (
+        <img class="s3__img" src={image(n, 1200)} srcset={`${image(n, 680)} 680w, ${image(n, 1200)} 1200w`} sizes="(max-width: 1000px) 92vw, 580px" width="1200" height="1044" alt="" loading="lazy" decoding="async" />
+      ))}
+      <span class="s3__fixe" style="left:67.97%;top:19.11%">{groupes[0]}</span><span class="s3__fixe" style="left:85.29%;top:40.51%">{groupes[1]}</span>
+    </div>
     <span class="s3__nom">{groupes[0]}</span><span class="s3__nom">{groupes[1]}</span>
   </div>
   <div class="s3__etats">
@@ -34,9 +38,20 @@ const textes = T([
   </div>
   <p class="s3__dit">{textes[2]}</p>
 </div>
+<script is:inline>
+  // Sur ordinateur, la scène part de la base brute : l'image d'attente aussi, avant le premier affichage
+  (function () {
+    var b = document.querySelector('[data-scene3d]');
+    if (!matchMedia('(min-width: 1001px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData) return;
+    b.dataset.etat = 0;
+    b.querySelectorAll('.s3__etats button').forEach(function (x, i) { x.setAttribute('aria-pressed', i === 0); });
+    b.querySelector('.s3__dit').textContent = JSON.parse(b.dataset.textes)[0];
+  })();
+</script>
 
 <script>
-  async function lancer(bloc: HTMLElement) {
+  type Depart = { vu: () => number; voulu: () => number; auto: () => boolean };
+  async function lancer(bloc: HTMLElement, depart: Depart) {
     const TEXTES: string[] = JSON.parse(bloc.dataset.textes!);
     const T = await import('three');
     const vue = bloc.querySelector<HTMLElement>('.s3__vue')!;
@@ -116,7 +131,7 @@ const textes = T([
     scene.add(masse);
 
     const vise = [2.5, 0.4, 4.3], recul = [0.94, 0.86, 1], DUREE = 1900;
-    let de = 0, vers = 0, debut = 0, az = -0.5, azVoulu = -0.5, visible = true, image = 0, minuteur = 0;
+    let de = depart.vu(), vers = de, debut = -1e6, az = -0.5, azVoulu = -0.5, visible = true, image = 0, minuteur = 0;
     const P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), M = new T.Matrix4(), K = new T.Color(), L = new T.Vector3();
     const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
@@ -158,13 +173,18 @@ const textes = T([
     };
     const aller = (i: number) => { de = vers; vers = i; debut = performance.now(); dire(i); demander(); };
 
-    new ResizeObserver(() => {
+    let large = 0, haute = 0;
+    const cadrer = () => {
       const w = vue.clientWidth, h = vue.clientHeight;
+      if (!w || !h || (w === large && h === haute)) return false;
+      large = w; haute = h;
       rendu.setSize(w, h, false);
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
-      demander();
-    }).observe(vue);
+      return true;
+    };
+    // Changer de taille efface la scène : elle est redessinée tout de suite, sans image vide
+    new ResizeObserver(() => { if (cadrer()) { cancelAnimationFrame(image); dessiner(performance.now()); } }).observe(vue);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; demander(); }).observe(vue);
 
     // Glisser pour tourner ; le défilement vertical reste libre au doigt
@@ -178,49 +198,78 @@ const textes = T([
     for (const fin of ['pointerup', 'pointercancel']) vue.addEventListener(fin, () => { prise = null; });
 
     boutons.forEach((b, i) => b.addEventListener('click', () => { clearTimeout(minuteur); if (i !== vers) aller(i); }));
+    // Première image calculée avant de retirer l'image fixe : pas de trou à l'écran
+    de = vers = calme ? depart.voulu() : depart.vu();
+    cadrer();
+    dessiner(performance.now());
     vue.prepend(rendu.domElement);
     bloc.classList.add('est-3d');
-    if (calme) { de = vers = 2; dire(2); }
-    else {
-      dire(0);
-      minuteur = window.setTimeout(() => { aller(1); minuteur = window.setTimeout(() => aller(2), 4200); }, 1500);
-    }
-    demander();
+    // Le navigateur peut couper la 3D (mémoire, veille) : les images fixes reprennent la main
+    rendu.domElement.addEventListener('webglcontextlost', () => {
+      clearTimeout(minuteur); cancelAnimationFrame(image); visible = false;
+      bloc.dataset.etat = String(vers); bloc.classList.remove('est-3d'); rendu.domElement.remove();
+    });
+    dire(vers);
+    if (depart.auto() && !calme) minuteur = window.setTimeout(() => { aller(1); minuteur = window.setTimeout(() => aller(2), 4200); }, 1200);
+    else if (depart.voulu() !== vers) aller(depart.voulu());
   }
 
   document.querySelectorAll<HTMLElement>('[data-scene3d]').forEach((bloc) => {
+    const boutons = [...bloc.querySelectorAll<HTMLButtonElement>('.s3__etats button')];
+    const TEXTES: string[] = JSON.parse(bloc.dataset.textes!);
     const eco = (navigator as any).connection?.saveData;
-    if (eco) return; // on garde la version 2D
-    // Sans WebGL, on garde la version 2D sans télécharger three (ni erreur dans la console).
     const essai = document.createElement('canvas');
-    if (!(essai.getContext('webgl2') || essai.getContext('webgl'))) return;
-    const quand = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-    new IntersectionObserver(([e], io) => {
+    const webgl = () => !!(essai.getContext('webgl2') || essai.getContext('webgl'));
+    let voulu = Number(bloc.dataset.etat), touche = false, demarree: Promise<void> | null = null;
+
+    const montrer = (i: number) => { bloc.dataset.etat = String(i); };
+    const demarrer = () => (demarree ??= lancer(bloc, { vu: () => Number(bloc.dataset.etat), voulu: () => voulu, auto: () => !touche })
+      .catch(() => { bloc.classList.remove('est-3d'); montrer(voulu); }));
+
+    // Avant la 3D, les boutons changent l'image fixe. Si three.js arrive vite, c'est la scène qui joue la transition.
+    boutons.forEach((b, i) => b.addEventListener('click', () => {
+      if (bloc.classList.contains('est-3d')) return;
+      voulu = i; touche = true;
+      boutons.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i)));
+      bloc.querySelector('.s3__dit')!.textContent = TEXTES[i];
+      if (eco || !webgl()) return montrer(i);
+      demarrer();
+      setTimeout(() => { if (!bloc.classList.contains('est-3d')) montrer(voulu); }, 600);
+    }));
+
+    if (!matchMedia('(min-width: 1001px)').matches || eco) return;
+    const apresChargement = (f: () => void) => (document.readyState === 'complete' ? f() : addEventListener('load', f, { once: true }));
+    const auRepos = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+    apresChargement(() => new IntersectionObserver(([e], io) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      quand(() => lancer(bloc).catch(() => bloc.classList.remove('est-3d')));
-    }).observe(bloc);
+      auRepos(() => {
+        if (webgl()) return demarrer();
+        // Sans WebGL : on montre directement le résultat
+        if (!touche) boutons[2].click();
+      });
+    }).observe(bloc));
   });
 </script>
 
 <style>
-  .s3__vue { position: relative; height: clamp(300px, 40vw, 500px); touch-action: pan-y; }
+  .s3__vue { position: relative; height: clamp(290px, 40vw, 500px); touch-action: pan-y; container-type: size; }
   .est-3d .s3__vue { cursor: grab; }
   .est-3d .s3__vue:active { cursor: grabbing; }
   .s3__vue :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .s3__plan { width: 100%; height: 100%; padding: 24px 0; }
-  .est-3d .s3__plan { display: none; }
-  .s3__plan path { fill: none; stroke-width: 4; }
-  .s3__plan .s3__axe { stroke: var(--line); stroke-width: 1.5; }
-  .s3__plan .s3__a { stroke: var(--navy); }
-  .s3__plan .s3__b { stroke: var(--teal); }
-  .s3__plan text { font: 600 13px var(--sans); fill: var(--ink); }
-  .s3__nom { position: absolute; left: 0; top: 0; font-weight: 600; font-size: .92rem; color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  /* Le cadre reprend la géométrie de la caméra : l'image fixe et la scène se superposent */
+  .s3__cadre { position: absolute; left: 50%; top: 50%; width: min(100cqw, 132.4cqh); aspect-ratio: 1200 / 1044; transform: translate(-50%, -50%); }
+  .est-3d .s3__cadre { display: none; }
+  .s3__img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  [data-etat='0'] .s3__img:nth-child(1), [data-etat='1'] .s3__img:nth-child(2), [data-etat='2'] .s3__img:nth-child(3) { display: block; }
+  .s3__fixe { position: absolute; transform: translate(-50%, -100%); font-weight: 600; font-size: var(--t-petit); color: var(--ink); white-space: nowrap; }
+  .s3:not([data-etat='2']) .s3__fixe { display: none; }
+  .s3__nom { position: absolute; left: 0; top: 0; font-weight: 600; font-size: var(--t-petit); color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
   .s3__etats { display: none; flex-wrap: wrap; gap: 8px; }
-  .est-3d .s3__etats { display: flex; }
-  .s3__etats button { min-height: 44px; padding: 8px 16px; border: 1.5px solid #8a9dac; border-radius: var(--radius); background: none; color: var(--ink); font: 600 .95rem var(--sans); cursor: pointer; }
+  :global(.js) .s3__etats { display: flex; }
+  .s3__etats button { min-height: 44px; padding: 8px 16px; border: 1.5px solid #8a9dac; border-radius: var(--radius); background: none; color: var(--ink); font: 600 var(--t-petit) var(--sans); cursor: pointer; }
   .s3__etats button:hover { border-color: var(--navy); }
-  .s3__etats button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .s3__dit { margin: 12px 0 0; min-height: 3.2em; font-size: .95rem; color: var(--muted); max-width: 58ch; }
-  @media (max-width: 560px) { .s3__etats { gap: 6px; } .s3__etats button { padding: 8px 10px; font-size: .88rem; } }
+  .s3__etats button[aria-pressed='true'] { background: var(--teal-50); border-color: var(--navy); color: var(--navy); }
+  .s3__dit { margin: 12px 0 0; min-height: 3.2em; font-size: var(--t-corps); color: var(--muted); max-width: 58ch; }
+  @media (max-width: 560px) { .s3__etats { gap: 6px; } .s3__etats button { padding: 8px 10px; font-size: var(--t-petit); } }
 </style>

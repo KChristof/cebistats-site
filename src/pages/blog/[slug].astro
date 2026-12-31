@@ -73,16 +73,16 @@ const ld = {
   .lecture { position: fixed; left: 0; right: 0; top: 74px; height: 3px; z-index: 49; pointer-events: none; }
   .lecture span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--blue)); transform: scaleX(0); transform-origin: 0 50%; }
   .article { max-width: 800px; padding-top: clamp(32px, 5vw, 64px); padding-bottom: 96px; }
-  .back { display: inline-block; margin-bottom: 28px; font-size: .92rem; text-decoration: none; }
-  .article h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
-  .meta { color: var(--muted); font-size: .92rem; padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
-  .prose > :global(p:first-child) { font-size: 1.25rem; line-height: 1.55; color: var(--ink); }
-  .cta { margin-top: 64px; padding: clamp(24px, 4vw, 40px); border-radius: 10px; background: var(--navy); color: #c9d8e5; }
-  .cta h2 { color: #fff; font-size: 1.6rem; }
+  .back { display: inline-block; padding: 10px 0; margin: -10px 0 18px; font-size: var(--t-petit); text-decoration: none; }
+  .article h1 { font-size: var(--t-h2); }
+  .meta { color: var(--muted); font-size: var(--t-petit); padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+  .prose > :global(p:first-child) { font-size: var(--t-titre-s); line-height: 1.55; color: var(--ink); }
+  .cta { margin-top: 64px; padding: clamp(24px, 4vw, 40px); border-radius: var(--r-l); background: var(--navy); color: #c9d8e5; }
+  .cta h2 { color: #fff; font-size: var(--t-titre-m); }
   .cta__link a { color: #fff; }
   .others { margin-top: 56px; display: grid; }
-  .others h2 { font-size: 1.3rem; margin-bottom: 8px; }
-  .others a { display: grid; gap: 2px; font-family: var(--display); font-stretch: 104%; font-size: 1.15rem; font-weight: 600; text-decoration: none; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
-  .others a span { font-family: var(--sans); font-size: .82rem; font-weight: 600; color: var(--teal-700); }
+  .others h2 { font-size: var(--t-titre-s); margin-bottom: 8px; }
+  .others a { display: grid; gap: 2px; font-family: var(--display); font-stretch: 104%; font-size: var(--t-titre-s); font-weight: 600; text-decoration: none; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .others a span { font-family: var(--sans); font-size: var(--t-note); font-weight: 600; color: var(--teal-700); }
   .others a:hover { color: var(--navy-700); }
 </style>

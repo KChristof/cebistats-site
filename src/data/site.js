@@ -137,7 +137,7 @@ export const services = [
   },
 ];
 
-// Pour ajouter une étude : copier un bloc. `repo` (facultatif) = lien vers un dépôt
+// Pour ajouter une étude : copier un bloc et changer `id` (adresse de l'étude dans la page, /realisations#id). `repo` (facultatif) = lien vers un dépôt
 // GitHub de l'organisation du cabinet, avec données anonymisées.
 export const projects = [
   {
@@ -165,6 +165,7 @@ export const projects = [
     methods: ['Analyses descriptives', 'Tests comparatifs', 'Régression logistique', 'R'],
   },
   {
+    id: 'urgences-pediatriques',
     domain: 'Pédiatrie',
     title: 'Délais de prise en charge des urgences chirurgicales pédiatriques',
     year: '2023',
@@ -173,6 +174,7 @@ export const projects = [
     methods: ['Analyses descriptives', 'Tests comparatifs'],
   },
   {
+    id: 'pouponnieres',
     domain: 'Santé publique',
     title: 'Enfants et adolescents handicapés abandonnés en pouponnière',
     year: '2023',
@@ -180,6 +182,7 @@ export const projects = [
     methods: ['Enquête transversale', 'Cartographie'],
   },
   {
+    id: 'epilepsie',
     domain: 'Neurologie',
     title: 'Facteurs pronostiques des syndromes épileptiques',
     place: 'CHU de Cocody',
@@ -187,6 +190,7 @@ export const projects = [
     methods: ['Régression logistique'],
   },
   {
+    id: 'teleoperateurs',
     domain: 'Santé au travail',
     title: 'Lésions auditives et nuisances sonores chez les téléopérateurs',
     year: '2010–2020',
@@ -194,6 +198,7 @@ export const projects = [
     methods: ['Étude longitudinale', 'Audiométrie'],
   },
   {
+    id: 'urgences-cardiologiques',
     domain: 'Cardiologie',
     title: 'Fréquentation des urgences cardiologiques',
     place: 'Institut de Cardiologie d’Abidjan',
@@ -201,6 +206,7 @@ export const projects = [
     methods: ['Séries temporelles', 'Analyse de flux'],
   },
   {
+    id: 'pied-diabetique',
     domain: 'Endocrinologie',
     title: 'Prévention des plaies du pied chez le patient diabétique',
     year: '2024',
@@ -257,7 +263,7 @@ export const faq = [
   },
 ];
 
-// Tarifs : prix de départ fournis par le cabinet. Les six premières lignes sont reprises sur l'accueil.
+// Tarifs : prix de départ fournis par le cabinet. Les trois premières lignes sont reprises sur l'accueil.
 export const tarifs = [
   { p: 'Analyse de mémoire (licence, master)', c: 'Plan d’analyse validé avec vous, tableaux et figures, résultats expliqués', prix: 'À partir de 75 000 FCFA' },
   { p: 'Analyse de thèse', c: 'Plan d’analyse validé avec vous, tableaux et figures, résultats expliqués, corrections statistiques sur notre travail jusqu’à la soutenance', prix: 'À partir de 100 000 FCFA' },

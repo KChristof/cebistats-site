@@ -1,16 +1,29 @@
 ---
-const { kicker, title } = Astro.props;
+// En-tête de page. L'emplacement « visuel » occupe la moitié droite ; `mobile={false}` le retire sur téléphone
+// quand la page montre déjà son contenu juste en dessous.
+// `haut` aligne les deux moitiés en haut : à utiliser quand le visuel change de hauteur (guide des outils).
+const { title, mobile = true, haut = false } = Astro.props;
+const avecVisuel = Astro.slots.has('visuel');
 ---
-<header class="ph">
-  <div class="wrap">
-    {kicker && <p class="kicker">{kicker}</p>}
-    <h1>{title}</h1>
-    {Astro.slots.has('default') && <p class="lead"><slot /></p>}
+<header class:list={['ph', { 'ph--v': avecVisuel, 'ph--sans-mobile': avecVisuel && !mobile, 'ph--haut': haut }]}>
+  <div class="wrap ph__in">
+    <div class="ph__t">
+      <h1>{title}</h1>
+      {Astro.slots.has('default') && <p class="lead"><slot /></p>}
+    </div>
+    {avecVisuel && <div class="ph__v"><slot name="visuel" /></div>}
   </div>
 </header>
 
 <style>
-  .ph { padding: clamp(48px, 7vw, 96px) 0 clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
-  .ph h1 { max-width: 18ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .ph { padding: clamp(40px, 6vw, 80px) 0 clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
+  .ph h1 { max-width: 18ch; font-size: var(--t-h1); }
   .ph .lead { margin: 0; }
+  .ph--v .ph__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .ph--v { padding: clamp(32px, 4vw, 56px) 0; }
+  .ph--haut .ph__in { align-items: start; }
+  @media (max-width: 900px) {
+    .ph--v .ph__in { grid-template-columns: minmax(0, 1fr); }
+    .ph--sans-mobile .ph__v { display: none; }
+  }
 </style>

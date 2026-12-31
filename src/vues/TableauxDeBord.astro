@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Rendu from '../components/Rendu.astro';
 import DemoDashboard from '../components/DemoDashboard.astro';
 import { donnees } from '../data/donnees.js';
 import { langueDe, traducteur, lienPour } from '../lib/langue.js';
@@ -38,8 +39,9 @@ const steps = T([
   title={T('Tableaux de bord interactifs pour la santé', 'Interactive dashboards for health')}
   description={T('Conception de tableaux de bord interactifs (R Shiny, applications web) branchés sur KoboToolbox, DHIS2 ou vos bases : suivi d’enquête, indicateurs de programme, qualité des données.', 'Design of interactive dashboards (R Shiny, web apps) connected to KoboToolbox, DHIS2 or your databases: survey monitoring, programme indicators, data quality.')}
 >
-  <PageHead kicker={T('Tableaux de bord interactifs', 'Interactive dashboards')} title={T('Des chiffres à jour, consultés par toute l’équipe', 'Up-to-date figures, shared by the whole team')}>
+  <PageHead title={T('Des chiffres à jour, consultés par toute l’équipe', 'Up-to-date figures, shared by the whole team')} mobile={false}>
     {T('Nous concevons des applications de suivi branchées directement sur vos sources de données. Plus de fichiers Excel envoyés par e-mail, plus de versions contradictoires.', 'We design monitoring apps connected directly to your data sources. No more Excel files sent by email, no more conflicting versions.')}
+    <Rendu slot="visuel" nom="zones" alt={T('Six colonnes de cubes, dont deux plus basses en orange', 'Six columns of cubes, two of them shorter and orange')} legende={T('Une colonne par zone. En orange, celles qui n’atteignent pas l’objectif. Données simulées.', 'One column per area. In orange, those below target. Simulated data.')} />
   </PageHead>
 
   <section class="wrap demo">
@@ -64,7 +66,6 @@ const steps = T([
   <section class="section section--navy">
     <div class="wrap src">
       <div>
-        <p class="kicker">{T('Sources de données', 'Data sources')}</p>
         <h2>{T('Branché sur ce que vous utilisez déjà', 'Connected to what you already use')}</h2>
         <p class="lead">{T('Les données sont récupérées automatiquement, contrôlées, puis affichées. Rien à ressaisir.', 'Data is retrieved automatically, checked, then displayed. Nothing to re-enter.')}</p>
       </div>
@@ -84,7 +85,7 @@ const steps = T([
         <p>{T('Technologies : R Shiny, applications web, bases SQL. Accès par mot de passe, consultation sur ordinateur et téléphone.', 'Technologies: R Shiny, web apps, SQL databases. Password access, viewable on computer and phone.')}</p>
         <div class="btn-row">
           <a class="btn btn--primary" href={L('/contact?type=tableaux-de-bord')}>{T('Parler de votre tableau de bord', 'Talk about your dashboard')}</a>
-          <a class="btn btn--wa" href={whatsapp(T('Bonjour CEBI Stats, je voudrais un tableau de bord pour :', 'Hello CEBI Stats, I would like a dashboard for:'))} target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn--line" href={whatsapp(T('Bonjour CEBI Stats, je voudrais un tableau de bord pour :', 'Hello CEBI Stats, I would like a dashboard for:'))} target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </div>
     </div>
@@ -92,7 +93,7 @@ const steps = T([
 </Base>
 
 <style>
-  .demo__note { font-size: .9rem; color: var(--muted); margin-top: 12px; }
+  .demo__note { font-size: var(--t-petit); color: var(--muted); margin-top: 12px; }
   .h { margin-bottom: 40px; }
   .uses { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; }
   .uses > div { padding: 28px 0; border-top: 1px solid var(--ink); }
@@ -101,7 +102,7 @@ const steps = T([
   .src__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.14); }
   .src__list li { background: var(--navy-900); padding: 22px 20px; color: #fff; font-weight: 600; }
   .flow { list-style: none; padding: 0; margin: 0 0 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; counter-reset: f; }
-  .flow span { font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: 2.4rem; color: var(--teal); line-height: 1; display: block; margin-bottom: 12px; }
+  .flow span { font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: var(--t-h2); color: var(--teal-700); line-height: 1; display: block; margin-bottom: 12px; }
   .flow p { color: var(--muted); margin: 0; }
   .cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 32px; border-top: 1px solid var(--line); }
   .cta p { margin: 0; max-width: 52ch; color: var(--muted); }

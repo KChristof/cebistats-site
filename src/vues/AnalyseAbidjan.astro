@@ -1,6 +1,7 @@
 ---
 // Page ciblée sur la recherche « analyse statistique Abidjan ». Aucune autre page ne reprend son title ni son H1.
 import Base from '../layouts/Base.astro';
+import Rendu from '../components/Rendu.astro';
 import { contact } from '../data/site.js';
 import { donnees } from '../data/donnees.js';
 import { langueDe, traducteur, lienPour } from '../lib/langue.js';
@@ -98,7 +99,8 @@ const faqLd = {
   jsonLd={faqLd}
 >
   <header class="ah">
-    <div class="wrap">
+    <div class="wrap ah__in">
+     <div>
       <h1>{T('Analyse statistique à Abidjan', 'Statistical analysis in Abidjan')}</h1>
       <p class="lead ah__lead">{T('CEBI Stats réalise l’analyse statistique de vos thèses, mémoires, articles et enquêtes, à Abidjan et à distance. Vous recevez des résultats vérifiés, des tableaux prêts à intégrer et une explication claire de chaque chiffre.', 'CEBI Stats carries out the statistical analysis of your theses, dissertations, articles and surveys, in Abidjan and remotely. You receive checked results, tables ready to insert and a clear explanation of every figure.')}</p>
       <div class="btn-row">
@@ -106,6 +108,8 @@ const faqLd = {
         <a class="btn btn--line" href={L('/realisations')}>{T('Voir les études menées', 'See our studies')}</a>
       </div>
       <p class="ah__note">{T('Premier échange gratuit · Prix affichés · Données confidentielles', 'Free first conversation · Published prices · Confidential data')}</p>
+     </div>
+     <Rendu nom="resultat" alt={T('Deux courbes de survie en escalier, construites avec des cubes', 'Two stepped survival curves built from cubes')} legende={T('La survie de deux groupes de patients au fil du temps. Données simulées.', 'The survival of two groups of patients over time. Simulated data.')} />
     </div>
   </header>
 
@@ -180,13 +184,15 @@ const faqLd = {
 </Base>
 
 <style>
-  .ah { padding: clamp(48px, 7vw, 96px) 0 clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
-  .ah h1 { max-width: 16ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .ah__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+  @media (max-width: 900px) { .ah__in { grid-template-columns: minmax(0, 1fr); } }
+  .ah { padding: clamp(32px, 4vw, 56px) 0; border-bottom: 1px solid var(--line); margin-bottom: clamp(40px, 5vw, 64px); }
+  .ah h1 { max-width: 16ch; font-size: var(--t-h1); }
   .ah__lead { margin-bottom: 28px; }
-  .ah__note { margin: 20px 0 0; font-size: .9rem; color: var(--muted); }
+  .ah__note { margin: 20px 0 0; font-size: var(--t-petit); color: var(--muted); }
   .ab { display: grid; gap: clamp(48px, 6vw, 72px); padding-bottom: 96px; }
   .ab > section { max-width: 860px; }
-  .ab h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .ab h2 { font-size: var(--t-titre-l); }
   .defs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
   .defs li { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .defs--2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
@@ -199,9 +205,10 @@ const faqLd = {
   .suivi-note { margin: 18px 0 0; padding: 12px 16px; background: var(--teal-50); border-radius: var(--radius); color: var(--ink); }
   .etudes { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--ink); }
   .etudes li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; }
-  .etudes span { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); margin-top: 2px; }
-  .engage { font-size: 1.1rem; color: var(--ink); max-width: 65ch; margin: 0; }
-  .parlons { padding: clamp(24px, 4vw, 40px); border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
-  .parlons__list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  .etudes span { display: block; font-weight: 400; font-size: var(--t-petit); color: var(--muted); margin-top: 2px; }
+  .engage { font-size: var(--t-titre-s); color: var(--ink); max-width: 65ch; margin: 0; }
+  .parlons { padding: clamp(24px, 4vw, 40px); border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); }
+  .parlons__list { margin: 0; padding-left: 1.2em; }
+  .parlons__list a { display: inline-block; padding: 9px 0; }
   @media (max-width: 720px) { .defs--2 { grid-template-columns: 1fr; } }
 </style>

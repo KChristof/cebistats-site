@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T00:00:00Z",
+  "title": "Design System: CEBI Stats",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Bleu marine du monogramme",
+        "canonical": "#0b3a63",
+        "tonalRamp": [
+          "#061f36",
+          "#0b3a63",
+          "#0f4a7c",
+          "#2f6a9d",
+          "#5f8fb8",
+          "#93b5d1",
+          "#c5d8e7",
+          "#eef3f8"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Sarcelle",
+        "canonical": "#0e9a9a",
+        "tonalRamp": [
+          "#043b3b",
+          "#0a5a5a",
+          "#0a7676",
+          "#0e9a9a",
+          "#3fb5b3",
+          "#7fd0cd",
+          "#b5e4e2",
+          "#e3f4f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#0d1c2b",
+        "tonalRamp": [
+          "#0d1c2b",
+          "#2a3946",
+          "#42525f",
+          "#5c6c7a",
+          "#8795a1",
+          "#b3bfc8",
+          "#d9e1e7",
+          "#f5f7f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "H1 de l'accueil"
+      },
+      "body": {
+        "displayName": "Texte courant",
+        "purpose": "Paragraphes"
+      }
+    },
+    "shadows": [
+      {
+        "name": "bouton-survol",
+        "value": "0 10px 20px -12px rgba(6,34,61,.45)",
+        "purpose": "Survol des boutons"
+      },
+      {
+        "name": "flottant",
+        "value": "0 10px 24px -8px rgba(0,0,0,.35)",
+        "purpose": "Bouton WhatsApp"
+      }
+    ],
+    "motion": [
+      {
+        "name": "sortie",
+        "value": "cubic-bezier(.2,.7,.2,1)",
+        "purpose": "Menus et survols"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "telephone",
+        "value": "560px"
+      },
+      {
+        "name": "tablette",
+        "value": "900px"
+      },
+      {
+        "name": "menu",
+        "value": "1300px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale de la page.",
+      "html": "<button class=\"ds-p\">Demander un devis</button>",
+      "css": ".ds-p{background:#0b3a63;color:#fff;padding:14px 22px;border:1.5px solid transparent;border-radius:6px;font:600 1rem/1.2 \"Public Sans\",sans-serif;cursor:pointer}.ds-p:hover{background:#06223d}.ds-p:active{transform:scale(.98)}.ds-p:focus-visible{outline:3px solid #0e9a9a;outline-offset:2px}"
+    },
+    {
+      "name": "Bouton contour",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Action secondaire.",
+      "html": "<button class=\"ds-l\">Voir les études menées</button>",
+      "css": ".ds-l{background:transparent;color:#0d1c2b;padding:14px 22px;border:1.5px solid #0d1c2b;border-radius:6px;font:600 1rem/1.2 \"Public Sans\",sans-serif;cursor:pointer}.ds-l:hover{background:#0d1c2b;color:#fff}.ds-l:focus-visible{outline:3px solid #0e9a9a;outline-offset:2px}"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Champ de formulaire.",
+      "html": "<input class=\"ds-i\" value=\"300 dossiers\">",
+      "css": ".ds-i{padding:12px 14px;border:1.5px solid #d9e1e7;border-radius:6px;background:#fff;color:#0d1c2b;font:1rem \"Public Sans\",sans-serif}.ds-i:focus{outline:none;border-color:#0e9a9a;box-shadow:0 0 0 3px #e3f4f3}"
+    },
+    {
+      "name": "Lien de navigation",
+      "kind": "nav",
+      "description": "Page active soulignée en sarcelle.",
+      "html": "<a class=\"ds-n\" href=\"#\">Services</a>",
+      "css": ".ds-n{color:#0b3a63;font:600 .95rem \"Public Sans\",sans-serif;text-decoration:none;padding:8px 0;border-bottom:2px solid #0e9a9a}.ds-n:focus-visible{outline:3px solid #0e9a9a}"
+    },
+    {
+      "name": "Cellule de base",
+      "kind": "custom",
+      "description": "Anomalie, correction, donnée manquante.",
+      "html": "<table class=\"ds-t\"><tr><td class=\"ds-bad\">345</td><td class=\"ds-ok\">34</td><td class=\"ds-na\">NA</td></tr></table>",
+      "css": ".ds-t{border-collapse:collapse;font:.95rem \"Public Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-t td{padding:.55em .9em}.ds-bad{background:#fde8e4;color:#b42318;font-weight:600}.ds-ok{background:#e3f4f3;color:#0a7676;font-weight:600}.ds-na{color:#5c6c7a;font-style:italic}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le rapport d'analyse vivant",
+    "overview": "Le site ressemble à un rapport de biostatistique bien composé : fond clair, filets fins, titres affirmés, chiffres alignés. Les images sont de vrais objets du métier (courbe de survie, base avant et après, journal des corrections, formulaire de collecte, tableau de bord), jamais du décor. La scène 3D de l'accueil raconte la même chose : des données en vrac deviennent une base contrôlée, puis un résultat.\n\nCe document décrit le système tel que le code le contient au 31 décembre 2026, avant l'affinage. Les écarts connus sont signalés dans chaque section ; ils seront corrigés, et ce fichier mis à jour, pendant l'affinage.",
+    "keyCharacteristics": [
+      "Bleu marine pour l'action et l'autorité, sarcelle pour les repères et les données.",
+      "Filets de 1px et grille alignée plutôt que boîtes et ombres.",
+      "Titres Archivo larges et gras, texte Public Sans calme.",
+      "Données simulées toujours étiquetées."
+    ],
+    "rules": [
+      {
+        "name": "La règle du blanc sur sarcelle",
+        "body": "Jamais de texte blanc sur #0e9a9a (3,44:1) : le fond d'un bouton sarcelle est #0a7676 (5,43:1).",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de l'anomalie",
+        "body": "Le rouge #b42318 et l'orange #d9822b signalent une anomalie dans des données, jamais une décoration.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do remplacer un décor par un objet du métier.",
+      "Do écrire « données simulées » à côté de chaque exemple.",
+      "Do utiliser #0a7676 pour tout texte ou bouton sarcelle.",
+      "Do séparer par un filet de 1px (#d9e1e7) avant d'ajouter une boîte."
+    ],
+    "donts": [
+      "Don't employer de dégradé violet, de néon ni d'effet verre décoratif.",
+      "Don't mettre une carte dans une carte, ni aligner trois cartes à icônes.",
+      "Don't utiliser de photo de banque d'images.",
+      "Don't laisser un contenu masqué plus d'une demi-seconde après son arrivée à l'écran."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "d1636443022b0677f3f2b34a4136d229456c3889e12de0b532deca18cf672466"
+  }
+}

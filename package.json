@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/vercel-crons.mjs",
+    "build": "astro build && node scripts/vercel-crons.mjs && node scripts/typographie.mjs",
     "preview": "astro preview",
     "test:stats": "node scripts/test-stats.mjs"
   },

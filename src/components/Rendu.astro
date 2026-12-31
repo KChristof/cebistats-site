@@ -1,0 +1,18 @@
+---
+// Image fixe tirée de la scène 3D du héros (fond transparent, AVIF). Aucun JavaScript.
+const fichiers = import.meta.glob<{ default: string }>('../assets/rendus/*.avif', { query: '?url', eager: true });
+interface Props { nom: 'brute' | 'controlee' | 'resultat' | 'zones'; alt: string; legende?: string }
+const { nom, alt, legende } = Astro.props;
+const src = (l: number) => fichiers[`../assets/rendus/${nom}-${l}.avif`].default;
+---
+<figure class="rendu">
+  <img src={src(1200)} srcset={`${src(680)} 680w, ${src(1200)} 1200w`} sizes="(max-width: 900px) 92vw, 520px" width="1200" height="1044" alt={alt} loading="lazy" decoding="async" />
+  {legende && <figcaption>{legende}</figcaption>}
+</figure>
+
+<style>
+  .rendu { margin: 0; }
+  /* Le rendu garde un peu d'air en haut et en bas : on le rogne pour l'aligner sur le titre */
+  .rendu img { width: 100%; height: auto; aspect-ratio: 1.45; object-fit: cover; }
+  .rendu figcaption { margin-top: 4px; font-size: var(--t-petit); color: var(--muted); max-width: 48ch; }
+</style>
