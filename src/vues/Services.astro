@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import ExtraitRapport from '../components/ExtraitRapport.astro';
 import HeroBench from '../components/HeroBench.astro';
 import { donnees } from '../data/donnees.js';
 import { langueDe, traducteur, lienPour } from '../lib/langue.js';
@@ -14,20 +15,20 @@ const { services, whatsapp } = donnees(lang);
   title={T('Services : biostatistique, collecte de données, tableaux de bord, formation, sites internet', 'Services: biostatistics, data collection, dashboards, training, websites')}
   description={T('Analyse statistique de thèses et d’articles (régression, analyse de survie, Cox), formulaires KoboToolbox/ODK, nettoyage de données, tableaux de bord interactifs, formations R, Stata, SPSS, conception de sites internet.', 'Statistical analysis of theses and articles (regression, survival analysis, Cox), KoboToolbox/ODK forms, data cleaning, interactive dashboards, R, Stata and SPSS training, website design.')}
 >
-  <PageHead kicker="Services" title={T('Ce que nous faisons, et ce que vous recevez', 'What we do, and what you receive')}>
+  <PageHead title={T('Ce que nous faisons, et ce que vous recevez', 'What we do, and what you receive')}>
     {T('Vous pouvez faire appel à nous pour une étape précise ou pour tout le projet, de l’outil de collecte jusqu’au site en ligne.', 'You can call on us for a specific step or for the whole project, from the data collection tool to the live website.')}
+    <ExtraitRapport slot="visuel" />
   </PageHead>
 
   <div class="wrap layout">
     <nav class="toc" aria-label="Services">
-      <ul>{services.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul>
+      <ul>{services.map((s) => <li><a href={`#${s.id}`}><small>{s.tagline}</small>{s.title}</a></li>)}</ul>
       <a class="btn btn--primary" href={L('/contact')}>{T('Demander un devis', 'Request a quote')}</a>
     </nav>
 
     <div class="list">
       {services.map((s) => (
         <section class="svc" id={s.id}>
-          <p class="svc__verb">{s.tagline}</p>
           <h2>{s.title}</h2>
           <p class="svc__lead">{s.lead}</p>
           <div class="svc__cols">
@@ -65,26 +66,27 @@ const { services, whatsapp } = donnees(lang);
   .toc { position: sticky; top: 110px; align-self: start; }
   .toc ul { list-style: none; padding: 0; margin: 0 0 24px; border-left: 2px solid var(--line); }
   .toc ul a { display: block; padding: 8px 0 8px 16px; margin-left: -2px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); font-weight: 500; }
+  .toc small { display: block; font-size: var(--t-note); font-weight: 600; color: var(--teal-700); }
   .toc ul a:hover { color: var(--ink); border-left-color: var(--teal); }
   .svc { padding-bottom: 64px; margin-bottom: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
-  .svc__verb { font-weight: 600; color: var(--teal-700); margin-bottom: 6px; }
-  .svc__lead { font-size: 1.2rem; color: var(--ink); max-width: 58ch; margin-bottom: 32px; }
+  .svc__lead { font-size: var(--t-titre-s); color: var(--ink); max-width: 58ch; margin-bottom: 32px; }
   .svc__demo { max-width: 640px; margin: 0 0 28px; }
   .svc__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 28px; }
-  .svc__cols h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
+  .svc__cols h3 { font-family: var(--sans); font-size: var(--t-petit); font-weight: 700; color: var(--ink); margin-bottom: 12px; }
   .ticks { list-style: none; margin: 0; padding: 0; }
   .ticks li { padding: 9px 0 9px 22px; border-bottom: 1px solid var(--line); position: relative; }
   .ticks li::before { content: ''; position: absolute; left: 2px; top: 18px; width: 8px; height: 8px; background: var(--navy); }
   .ticks--teal li::before { background: var(--teal); border-radius: 50%; }
-  .svc__aud { margin-top: 18px; font-size: .95rem; color: var(--muted); }
+  .svc__aud { margin-top: 18px; font-size: var(--t-corps); color: var(--muted); }
   .btn-row { align-items: center; gap: 20px; }
   .other { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
-  .other p { font-family: var(--display); font-stretch: 104%; font-size: 1.3rem; font-weight: 600; color: var(--ink); margin: 0; max-width: 40ch; }
+  .other p { font-family: var(--display); font-stretch: 104%; font-size: var(--t-titre-s); font-weight: 600; color: var(--ink); margin: 0; max-width: 40ch; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .toc { position: static; }
-    .toc ul { display: flex; flex-wrap: wrap; border: 0; gap: 4px 16px; }
-    .toc ul a { padding: 4px 0; border: 0; margin: 0; text-decoration: underline; }
+    .toc ul { border: 0; border-top: 1px solid var(--ink); }
+    .toc ul a { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 12px 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+    .toc small { width: 84px; flex: none; font-size: var(--t-petit); }
     .svc__cols { grid-template-columns: 1fr; gap: 24px; }
   }
 </style>

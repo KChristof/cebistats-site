@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import SurvieAnnotee from '../components/SurvieAnnotee.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { donnees } from '../data/donnees.js';
 import { langueDe, traducteur, lienPour } from '../lib/langue.js';
@@ -9,23 +10,17 @@ const en = lang === 'en';
 const T = traducteur(lang);
 const L = lienPour(lang);
 const { projects, whatsapp } = donnees(lang);
-const domains = [...new Set(projects.map((p) => p.domain))];
 ---
 <Base
   title={T('Réalisations : études en santé en Côte d’Ivoire', 'Projects: health studies in Côte d’Ivoire')}
   description={T('Analyses de survie en oncologie, études pronostiques, enquêtes CAP, études transversales : les études menées par CEBI Stats avec des équipes hospitalières et des chercheurs en Côte d’Ivoire.', 'Survival analyses in oncology, prognostic studies, KAP surveys, cross-sectional studies: the studies carried out by CEBI Stats with hospital teams and researchers in Côte d’Ivoire.')}
 >
-  <PageHead kicker={T('Réalisations', 'Projects')} title={T('Des études menées avec des équipes de terrain', 'Studies carried out with teams in the field')}>
+  <PageHead title={T('Des études menées avec des équipes de terrain', 'Studies carried out with teams in the field')}>
     {T('Les données restent la propriété de nos clients. Nous présentons le sujet et les méthodes, jamais les résultats non publiés.', 'The data remains the property of our clients. We present the topic and the methods, never unpublished results.')}
+    <SurvieAnnotee slot="visuel" />
   </PageHead>
 
-  <section class="wrap" style="padding-bottom:96px">
-    <div class="filters" role="group" aria-label={T('Filtrer par spécialité', 'Filter by specialty')}>
-      <button type="button" aria-pressed="true" data-f="*">{T('Toutes', 'All')} <span>{projects.length}</span></button>
-      {domains.map((d) => (
-        <button type="button" aria-pressed="false" data-f={d}>{d} <span>{projects.filter((p) => p.domain === d).length}</span></button>
-      ))}
-    </div>
+  <section class="wrap" style="padding-bottom:96px" aria-label={T('Études menées', 'Studies carried out')}>
     <div class="grid cards" id="projects">
       {projects.map((p) => <ProjectCard project={p} />)}
     </div>
@@ -48,31 +43,11 @@ const domains = [...new Set(projects.map((p) => p.domain))];
   </section>
 </Base>
 
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
-  const cards = document.querySelectorAll<HTMLElement>('#projects [data-domain]');
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const f = b.dataset.f;
-    cards.forEach((c) => { c.hidden = f !== '*' && c.dataset.domain !== f; });
-  }));
-  // Lien du menu « Réalisations » : /realisations?domaine=Oncologie (ou /en/projects?domaine=Oncology) ouvre la page déjà filtrée
-  const domaine = new URLSearchParams(location.search).get('domaine');
-  [...buttons].find((b) => b.dataset.f === domaine)?.click();
-</script>
-
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
-  .filters button { font: 500 .92rem var(--sans); padding: 8px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-  .filters button span { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .filters button:hover { border-color: var(--ink); }
-  .filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .filters button[aria-pressed='true'] span { color: #9fb2c4; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  #projects [hidden] { display: none; }
   .also { margin-top: 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .also > div { background: var(--surface); padding: clamp(24px, 4vw, 40px); }
-  .also h2 { font-size: 1.5rem; }
+  .also h2 { font-size: var(--t-titre-m); }
   .also p { color: var(--muted); }
   @media (max-width: 760px) { .also { grid-template-columns: 1fr; } }
 </style>

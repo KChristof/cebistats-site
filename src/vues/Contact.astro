@@ -26,16 +26,17 @@ const besoins = [
 const etats = T(['Pas encore collectées', 'Sur papier', 'Déjà saisies', 'Déjà nettoyées'], ['Not yet collected', 'On paper', 'Already entered', 'Already cleaned']);
 // Textes du message préparé par le script (e-mail ou WhatsApp)
 const M = T(
-  { bonjour: 'Bonjour CEBI Stats,', devis: 'Je voudrais un devis.', besoin: 'Besoin', etude: 'Type d’étude', etat: 'État des données', date: 'Date de dépôt ou de soutenance', projet: 'Projet :', nom: 'Nom', tel: 'Téléphone / WhatsApp', mail: 'E-mail', sujet: 'Demande de devis : ', messagerie: 'votre messagerie', sep: ' : ', locale: 'fr-FR' },
-  { bonjour: 'Hello CEBI Stats,', devis: 'I would like a quote.', besoin: 'Need', etude: 'Type of study', etat: 'State of the data', date: 'Submission or defence date', projet: 'Project:', nom: 'Name', tel: 'Phone / WhatsApp', mail: 'Email', sujet: 'Quote request: ', messagerie: 'your email app', sep: ': ', locale: 'en-GB' },
+  { bonjour: 'Bonjour CEBI Stats,', devis: 'Je voudrais un devis.', besoin: 'Besoin', etude: 'Type d’étude', etat: 'État des données', date: 'Date de dépôt ou de soutenance', projet: 'Projet :', nom: 'Nom', tel: 'Téléphone / WhatsApp', mail: 'E-mail', sujet: 'Demande de devis : ', messagerie: 'votre messagerie', copie: 'Demande copiée', copieNon: 'Copie impossible', sep: ' : ', locale: 'fr-FR' },
+  { bonjour: 'Hello CEBI Stats,', devis: 'I would like a quote.', besoin: 'Need', etude: 'Type of study', etat: 'State of the data', date: 'Submission or defence date', projet: 'Project:', nom: 'Name', tel: 'Phone / WhatsApp', mail: 'Email', sujet: 'Quote request: ', messagerie: 'your email app', copie: 'Request copied', copieNon: 'Could not copy', sep: ': ', locale: 'en-GB' },
 );
 const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) => [s, b.v])));
 ---
 <Base
   title={T('Demande de devis', 'Request a quote')}
+  bulle={false}
   description={T('Demandez un devis à CEBI Stats en trois étapes : votre besoin, votre projet, vos coordonnées. Premier échange gratuit, par e-mail ou WhatsApp.', 'Request a quote from CEBI Stats in three steps: your need, your project, your contact details. Free first conversation, by email or WhatsApp.')}
 >
-  <PageHead kicker="Contact" title={T('Demander un devis', 'Request a quote')}>
+  <PageHead title={T('Demander un devis', 'Request a quote')}>
     {T('Trois étapes courtes. Nous revenons vers vous pour un premier échange gratuit.', 'Three short steps. We then get back to you for a free first conversation.')}
   </PageHead>
 
@@ -116,7 +117,7 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
 
           <div class="send">
             <button class="btn btn--primary" type="submit">{T('Envoyer la demande', 'Send the request')}</button>
-            <a class="btn btn--wa" id="send-wa" href={whatsapp(T('Bonjour CEBI Stats, je voudrais un devis. Mon projet : … Ma date limite : …', 'Hello CEBI Stats, I would like a quote. My project: … My deadline: …'))} target="_blank" rel="noopener">{T('Envoyer par WhatsApp', 'Send by WhatsApp')}</a>
+            <a class="btn btn--line" id="send-wa" href={whatsapp(T('Bonjour CEBI Stats, je voudrais un devis. Mon projet : … Ma date limite : …', 'Hello CEBI Stats, I would like a quote. My project: … My deadline: …'))} target="_blank" rel="noopener">{T('Envoyer par WhatsApp', 'Send by WhatsApp')}</a>
           </div>
           {en ? (
             <p class="form__note">
@@ -150,6 +151,10 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
               <p class="form__note">Rien ne s’est ouvert ? Écrivez-nous directement à <a href={`mailto:${contact.email}`}>{contact.email}</a> ou sur <a href={whatsapp()} target="_blank" rel="noopener">WhatsApp</a>.</p>
             </>
           )}
+          <div class="btn-row">
+            <button class="btn btn--line" type="button" data-copier>{T('Copier ma demande', 'Copy my request')}</button>
+            <button class="btn btn--line" type="button" data-revenir>{T('Revenir au formulaire', 'Back to the form')}</button>
+          </div>
         </div>
       </form>
 
@@ -303,11 +308,30 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
     done.focus();
   };
 
+  // La messagerie ne s'est pas ouverte : rien de ce qui a été écrit n'est perdu
+  done.querySelector('[data-revenir]').addEventListener('click', () => { done.hidden = true; prog.hidden = false; goTo(steps.length - 1); });
+  const copier = done.querySelector('[data-copier]');
+  const libelle = copier.textContent;
+  copier.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(message()); copier.textContent = M.copie; } catch { copier.textContent = M.copieNon; }
+    setTimeout(() => { copier.textContent = libelle; }, 2500);
+  });
+
+  // Une erreur corrigée disparaît tout de suite
+  const erreurDe = { besoin: ['err-besoin'], description: ['err-desc'], nom: ['err-nom'], telephone: ['err-joindre'], email: ['err-mail', 'err-joindre'] };
+  form.addEventListener('input', (e) => {
+    if (!erreurDe[e.target.name] || !e.target.value.trim()) return;
+    erreurDe[e.target.name].forEach((id) => show(document.getElementById(id), false));
+    e.target.removeAttribute('aria-invalid');
+  });
+
   // Le champ piège est rempli par les robots, jamais par une personne
   const isBot = () => !!val('site_web');
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    // Touche Entrée avant la dernière étape : on avance, on n'envoie pas
+    if (current < steps.length - 1) { nextBtn.click(); return; }
     if (isBot() || !validateAll()) return;
     const besoin = form.querySelector('input[name="besoin"]:checked').value;
     location.href = `mailto:${email}?subject=${encodeURIComponent(M.sujet + besoin)}&body=${encodeURIComponent(message())}`;
@@ -324,12 +348,13 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
 
 <style>
   .contact { display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: start; }
-  .form { display: grid; gap: 24px; padding: clamp(22px, 4vw, 36px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .form { display: grid; gap: 24px; padding: clamp(22px, 4vw, 36px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
   .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .form__note { margin: 0; font-size: .87rem; color: var(--muted); }
+  .form__note { margin: 0; font-size: var(--t-petit); color: var(--muted); }
 
   .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: p; }
-  .prog li { counter-increment: p; font-size: .88rem; font-weight: 600; color: var(--muted); padding-top: 10px; border-top: 4px solid var(--line); }
+  .prog[hidden] { display: none; }
+  .prog li { counter-increment: p; font-size: var(--t-petit); font-weight: 600; color: var(--muted); padding-top: 10px; border-top: 4px solid var(--line); }
   .prog li::before { content: counter(p) '. '; }
   .prog li.is-done { border-top-color: var(--teal); color: var(--teal-700); }
   .prog li[aria-current='step'] { border-top-color: var(--navy); color: var(--ink); }
@@ -338,19 +363,19 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
   .step + .step { border-top: 1px solid var(--line); padding-top: 24px; }
   .step[hidden] { display: none; }
   :global(.js) .step + .step { border-top: 0; padding-top: 0; }
-  legend { padding: 0; font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: 1.4rem; color: var(--ink); margin-bottom: 4px; }
+  legend { padding: 0; font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: var(--t-titre-m); color: var(--ink); margin-bottom: 4px; }
   legend:focus { outline: none; }
   legend:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
-  .step__n { display: block; font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--teal-700); margin-bottom: 4px; }
+  .step__n { display: block; font-family: var(--sans); font-size: var(--t-petit); font-weight: 600; color: var(--teal-700); margin-bottom: 4px; }
 
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; font-size: .97rem; color: var(--ink); }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; font-size: var(--t-corps); color: var(--ink); }
   .choice input { margin: 3px 0 0; accent-color: var(--navy); width: 18px; height: 18px; flex: none; }
   .choice:has(input:checked) { border-color: var(--navy); background: #eef3f8; }
   .choice:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
 
-  .req, .opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
-  .err { margin: 0; color: #b42318; font-weight: 600; font-size: .92rem; }
+  .req, .opt { font-weight: 400; color: var(--muted); font-size: var(--t-petit); }
+  .err { margin: 0; color: #b42318; font-weight: 600; font-size: var(--t-petit); }
   [aria-invalid='true'] { border-color: #b42318 !important; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
@@ -362,22 +387,23 @@ const svcMap = Object.fromEntries(besoins.flatMap((b) => (b.svc ?? []).map((s) =
   .done { padding: 24px; border-radius: var(--radius); background: var(--teal-50); }
   .done:focus { outline: none; }
   .done p { margin: 0 0 8px; }
-  .done__t { font-family: var(--display); font-stretch: 104%; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+  .done .btn-row { margin-top: 18px; }
+  .done__t { font-family: var(--display); font-stretch: 104%; font-size: var(--t-titre-s); font-weight: 700; color: var(--ink); }
 
   .coords { display: grid; gap: 10px; }
   .coord { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--text); }
   a.coord:hover { border-color: var(--navy); color: var(--text); }
   .coord > svg { color: var(--navy); flex: none; margin-top: 2px; }
-  .coord span { display: grid; font-size: .95rem; overflow-wrap: anywhere; }
+  .coord span { display: grid; font-size: var(--t-corps); overflow-wrap: anywhere; }
   .coord strong { color: var(--ink); }
-  .coords__tip { padding: 20px; border-radius: var(--radius); background: var(--teal-50); font-size: .93rem; margin-top: 6px; }
+  .coords__tip { padding: 20px; border-radius: var(--radius); background: var(--teal-50); font-size: var(--t-corps); margin-top: 6px; }
   .coords__tip p { margin: 0 0 6px; }
   .coords__tip ul { margin: 0; padding-left: 1.1em; }
   .coords__tip .coords__price { margin: 10px 0 0; }
   @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
     .form__row, .choices { grid-template-columns: 1fr; }
-    .prog li { font-size: .78rem; }
+    .prog li { font-size: var(--t-note); }
     .send .btn { flex: 1 1 100%; }
   }
 </style>

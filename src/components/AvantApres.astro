@@ -92,29 +92,29 @@ const cell = (c) => (Array.isArray(c) ? { v: c[0], cls: c[1] } : { v: c, cls: un
 
 <style>
   .aa h2 { margin-bottom: 8px; }
-  .aa__note { color: var(--muted); font-size: .92rem; margin: 0 0 28px; }
+  .aa__note { color: var(--muted); font-size: var(--t-corps); margin: 0 0 28px; }
   .aa__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  .aa__fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 20px 16px; min-width: 0; }
+  .aa__fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px 20px 16px; min-width: 0; }
 
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--t-petit); }
   /* La légende reste une vraie légende de tableau : en flex, elle deviendrait une cellule. */
   caption { text-align: left; margin-bottom: 12px; line-height: 1.6; }
-  .aa__fichier { font-weight: 600; color: var(--ink); font-size: .92rem; margin-right: 12px; overflow-wrap: anywhere; }
-  .aa__etat { display: inline-block; font-size: .85rem; font-weight: 600; }
+  .aa__fichier { font-weight: 600; color: var(--ink); font-size: var(--t-petit); margin-right: 12px; overflow-wrap: anywhere; }
+  .aa__etat { display: inline-block; font-size: var(--t-petit); font-weight: 600; }
   .aa__etat--bad { color: #b42318; }
   .aa__etat--ok { color: var(--teal-700); }
-  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: .5em .4em; font-size: .88rem; }
+  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: .5em .4em; font-size: var(--t-petit); }
   td { padding: .55em .4em; border-bottom: 1px solid #edf1f4; color: var(--text); }
   td.bad { background: #fde8e4; color: #b42318; font-weight: 600; box-shadow: inset 0 0 0 1px #f4b3a8; }
   tr.dup td { background: #fff5e6; color: #a15c07; text-decoration: line-through; }
   td.ok { background: var(--teal-50); color: var(--teal-700); font-weight: 600; }
   td.na { color: var(--muted); font-style: italic; }
 
-  .aa__journal { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .92rem; }
+  .aa__journal { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--t-petit); }
   .aa__journal-t { font-weight: 600; color: var(--ink); margin: 0 0 6px; }
   .aa__journal ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
   .aa__journal strong { color: var(--ink); font-weight: 600; }
 
   @media (max-width: 860px) { .aa__grid { grid-template-columns: 1fr; } }
-  @media (max-width: 420px) { .aa__fig { padding: 14px 12px 12px; } table { font-size: .85rem; } td, th { padding: .5em .3em; } }
+  @media (max-width: 420px) { .aa__fig { padding: 14px 12px 12px; } table { font-size: var(--t-petit); } td, th { padding: .5em .3em; } }
 </style>

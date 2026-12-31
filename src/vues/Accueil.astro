@@ -15,18 +15,25 @@ const T = traducteur(lang);
 const L = lienPour(lang);
 const { services, projects, steps, faq, whatsapp } = donnees(lang);
 
-const attentes = T([
+// Ce que chaque étape garantit, dans l'ordre de `steps` (rien de plus à dire pour le premier échange)
+const garanties = T([
+  null,
   { t: 'Un délai annoncé avant de commencer', p: 'Pour une thèse dont la base est déjà saisie, comptez environ 3 à 5 jours ouvrés. Le délai exact est inscrit dans le devis.' },
-  { t: 'Un suivi jusqu’à la soutenance', p: 'Pour les thèses, les corrections statistiques sur le travail que nous avons réalisé sont incluses jusqu’à la soutenance.' },
   { t: 'Des méthodes adaptées aux données de santé', p: 'Tests comparatifs, régressions, Kaplan-Meier, modèle de Cox : chaque choix est justifié et expliqué en langage clair.' },
-  { t: 'Vous restez l’auteur', p: 'Nous analysons vos données et nous vous aidons à comprendre les résultats. Pour la discussion, nous vous aidons à interpréter et à structurer ; la rédaction reste la vôtre.' },
+  { t: 'Un suivi jusqu’à la soutenance', p: 'Pour les thèses, les corrections statistiques sur le travail que nous avons réalisé sont incluses jusqu’à la soutenance.' },
 ], [
+  null,
   { t: 'A turnaround time announced before we start', p: 'For a thesis whose database has already been entered, allow about 3 to 5 working days. The exact turnaround time is written in the quotation.' },
-  { t: 'Support until your defence', p: 'For theses, statistical corrections to the work we have done are included until your defence.' },
   { t: 'Methods suited to health data', p: 'Comparison tests, regressions, Kaplan-Meier, Cox model: every choice is justified and explained in plain language.' },
-  { t: 'You remain the author', p: 'We analyse your data and help you understand the results. For the discussion, we help you interpret and structure it; the writing remains yours.' },
+  { t: 'Support until your defence', p: 'For theses, statistical corrections to the work we have done are included until your defence.' },
 ]);
+const auteur = T(
+  { t: 'Vous restez l’auteur', p: 'Nous analysons vos données et nous vous aidons à comprendre les résultats. Pour la discussion, nous vous aidons à interpréter et à structurer ; la rédaction reste la vôtre.' },
+  { t: 'You remain the author', p: 'We analyse your data and help you understand the results. For the discussion, we help you interpret and structure it; the writing remains yours.' },
+);
 
+// Une méthode ne se coupe pas en deux, et un nom court (R) ne passe jamais seul à la ligne
+const methodes = (m: string[]) => m.map((x, i) => (i ? `\u00a0·${x.length < 5 ? '\u00a0' : ' '}` : '') + x.replace(/ /g, '\u00a0')).join('');
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const fmtDate = (d: Date) => d.toLocaleDateString(T('fr-FR', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
 const faqLd = {
@@ -69,64 +76,50 @@ const faqLd = {
     </div>
   </section>
 
-  <!-- Engagements -->
-  <section class="section section--white att" aria-labelledby="att-titre">
-    <div class="wrap">
-      <h2 id="att-titre">{T('Ce que vous pouvez attendre de nous', 'What you can expect from us')}</h2>
-      <ol class="att__list">
-        {attentes.map((a, i) => (
-          <li>
-            <h3>{a.t}</h3>
-            <p>{a.p}</p>
-          </li>
-        ))}
-      </ol>
-      <p class="att__more"><a class="more" href={L('/analyse-statistique-abidjan')}>{T('Analyse statistique à Abidjan →', 'Statistical analysis in Abidjan →')}</a></p>
-    </div>
-  </section>
+  <AvantApres />
 
   <!-- Services -->
-  <section class="section svc" id="services">
+  <section class="section section--white svc" id="services">
     <div class="wrap">
       <div class="svc__head">
         <h2>{T('Nos services', 'Our services')}</h2>
         <p class="lead">{T('Vous pouvez nous confier une étape précise ou tout le projet, du formulaire au rapport.', 'You can entrust us with a specific step or the whole project, from the form to the report.')}</p>
       </div>
+      <!-- Ordinateur : liste à gauche, détail à droite. Téléphone : chaque service se déplie sur place. -->
       <div class="svc__grid" data-svc>
-        <ul class="svc__list" role="tablist" aria-label="Services">
-          {services.map((s, i) => (
-            <li>
-              <button role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`svc-${s.id}`} id={`svct-${s.id}`} tabindex={i === 0 ? 0 : -1}>
+        {services.map((s, i) => (
+          <div class:list={['svc__i', { 'is-open': i === 0 }]}>
+            <h3>
+              <button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`svc-${s.id}`} id={`svct-${s.id}`}>
                 <span class="svc__verb">{s.tagline}</span>
                 <span class="svc__name">{s.title}</span>
               </button>
-            </li>
-          ))}
-        </ul>
-        <div class="svc__panels">
-          {services.map((s, i) => (
-            <div class="svc__panel" role="tabpanel" id={`svc-${s.id}`} aria-labelledby={`svct-${s.id}`} hidden={i !== 0}>
+            </h3>
+            <div class="svc__panel" id={`svc-${s.id}`}>
               <p class="svc__lead">{s.lead}</p>
               <ul class="svc__methods">{s.methods.slice(0, 5).map((m) => <li>{m}</li>)}</ul>
               <p class="svc__aud">{s.audience}</p>
               <a class="more" href={L(`/services#${s.id}`)}>{T('Détail et livrables →', 'Details and deliverables →')}</a>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
+      </div>
+      <div class="vt">
+        {en ? (
+          <p><strong>Medical, pharmacy or dental student?</strong> ValidThèse, our service dedicated to analysing thesis data in the health sciences (in French).</p>
+        ) : (
+          <p><strong>Étudiant en médecine, pharmacie ou odontostomatologie&nbsp;?</strong> ValidThèse, notre service dédié à l’analyse des données de thèse en sciences de la santé.</p>
+        )}
+        <a class="btn btn--line" href={contact.validthese} target="_blank" rel="noopener" hreflang="fr">{T('Aller sur ValidThèse ↗', 'Go to ValidThèse ↗')}</a>
       </div>
     </div>
   </section>
-
-  <AvantApres />
 
   <!-- Tableaux de bord -->
   <section class="section section--navy dashsec">
     <div class="wrap">
       <div class="dashsec__head">
-        <div>
-          <p class="kicker">{T('Tableaux de bord interactifs', 'Interactive dashboards')}</p>
-          <h2>{T('Des tableaux de bord branchés sur vos données', 'Dashboards connected to your data')}</h2>
-        </div>
+        <h2>{T('Des tableaux de bord branchés sur vos données', 'Dashboards connected to your data')}</h2>
         <p class="lead">{T('Nous construisons des applications de suivi branchées sur vos sources (KoboToolbox, DHIS2, bases SQL, Excel). Essayez les filtres ci-dessous.', 'We build monitoring apps connected to your sources (KoboToolbox, DHIS2, SQL databases, Excel). Try the filters below.')}</p>
       </div>
       <DemoDashboard />
@@ -146,12 +139,12 @@ const faqLd = {
             </>
           )}
         </ul>
-        <a class="btn btn--teal" href={L('/tableaux-de-bord')}>{T('En savoir plus', 'Find out more')}</a>
+        <a class="btn btn--light" href={L('/tableaux-de-bord')}>{T('En savoir plus', 'Find out more')}</a>
       </div>
     </div>
   </section>
 
-  <!-- Réalisations -->
+  <!-- Études et témoignages -->
   <section class="section" id="portfolio">
     <div class="wrap">
       <div class="work__head">
@@ -159,58 +152,65 @@ const faqLd = {
         <a class="more" href={L('/realisations')}>{T('Toutes les réalisations →', 'All projects →')}</a>
       </div>
       <ol class="work">
-        {projects.slice(0, 6).map((p) => (
+        {projects.slice(0, 5).map((p) => (
           <li>
             <span class="work__dom">{p.domain}</span>
             <span class="work__title">{p.title}{p.place && <small>{p.place}</small>}</span>
-            <span class="work__m">{p.methods.join(' · ')}</span>
+            <span class="work__m">{methodes(p.methods)}</span>
             <span class="work__y">{p.year ?? ''}</span>
           </li>
         ))}
       </ol>
+      <Temoignages />
     </div>
   </section>
 
-  <!-- Démarche -->
+  <!-- Collaboration -->
   <section class="section section--white">
     <div class="wrap how">
       <div class="how__intro">
         <h2>{T('Comment se passe une collaboration', 'How we work together')}</h2>
         <p class="lead">{T('Avant de commencer, vous connaissez la méthode, le prix et la date de remise.', 'Before we start, you know the method, the price and the delivery date.')}</p>
         <a class="btn btn--wa" href={whatsapp(T('Bonjour CEBI Stats, je voudrais présenter mon projet :', 'Hello CEBI Stats, I would like to present my project:'))} target="_blank" rel="noopener">{T('Présenter mon projet sur WhatsApp', 'Present my project on WhatsApp')}</a>
+        <p class="how__auteur"><strong>{auteur.t}.</strong> {auteur.p}</p>
+        <a class="more" href={L('/analyse-statistique-abidjan')}>{T('Analyse statistique à Abidjan →', 'Statistical analysis in Abidjan →')}</a>
       </div>
       <ol class="how__steps">
         {steps.map((s, i) => (
           <li>
             <span class="how__n">{i + 1}</span>
-            <div><h3>{s.title}</h3><p>{s.text}</p></div>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              {garanties[i] && <p class="how__g"><strong>{garanties[i].t}.</strong> {garanties[i].p}</p>}
+            </div>
           </li>
         ))}
       </ol>
     </div>
   </section>
 
-  <!-- ValidThèse -->
-  <section class="vt">
-    <div class="wrap vt__in">
-      {en ? (
-        <>
-          <p class="vt__q">Medical, pharmacy or dental student?</p>
-          <p class="vt__t">ValidThèse, our service dedicated to analysing thesis data in the health sciences (in French).</p>
-        </>
-      ) : (
-        <>
-          <p class="vt__q">Étudiant en médecine, pharmacie ou odontostomatologie&nbsp;?</p>
-          <p class="vt__t">ValidThèse, notre service dédié à l’analyse des données de thèse en sciences de la santé.</p>
-        </>
-      )}
-      <a class="btn btn--light" href={contact.validthese} target="_blank" rel="noopener" hreflang="fr">{T('Aller sur ValidThèse ↗', 'Go to ValidThèse ↗')}</a>
+  <!-- Tarifs -->
+  <section class="section prix" aria-labelledby="prix-titre">
+    <div class="wrap">
+      <div class="work__head">
+        <h2 id="prix-titre">{T('Nos tarifs', 'Our prices')}</h2>
+        <a class="more" href={L('/tarifs')}>{T('Toutes les prestations →', 'All services →')}</a>
+      </div>
+      <TarifsTable limit={3} />
     </div>
   </section>
 
-  <!-- Blog + outils -->
-  <section class="section">
+  <!-- Outils et articles -->
+  <section class="section section--white">
     <div class="wrap read">
+      <aside class="toolbox">
+        <h2>{T('Tests statistiques en ligne', 'Online statistical tests')}</h2>
+        <p>{T('Student, Chi-2, Mann-Whitney, survie, taille d’échantillon : collez vos données et obtenez le résultat avec son interprétation.', 'Student’s t, chi-square, Mann-Whitney, survival, sample size: paste your data and get the result with its interpretation. The tools are in French.')}</p>
+        <div class="toolbox__eq" aria-hidden="true">n = Z² · p(1 − p) / d²</div>
+        <a class="btn btn--line" href="/outils" hreflang="fr">{T('Ouvrir les outils gratuits', 'Open the free tools')}</a>
+        <p class="toolbox__stack">{tools.join(' · ')}</p>
+      </aside>
       <div>
         <div class="work__head">
           <h2>{T('À lire', 'Articles (in French)')}</h2>
@@ -227,30 +227,6 @@ const faqLd = {
             </li>
           ))}
         </ul>
-      </div>
-      <aside class="toolbox">
-        <p class="kicker">{T('Outils gratuits', 'Free tools')}</p>
-        <h3>{T('Tests statistiques en ligne', 'Online statistical tests')}</h3>
-        <p>{T('Student, Chi-2, Mann-Whitney, survie, taille d’échantillon : collez vos données et obtenez le résultat avec son interprétation.', 'Student’s t, chi-square, Mann-Whitney, survival, sample size: paste your data and get the result with its interpretation. The tools are in French.')}</p>
-        <div class="toolbox__eq" aria-hidden="true">n = Z² · p(1 − p) / d²</div>
-        <a class="btn btn--primary" href="/outils" hreflang="fr">{T('Ouvrir les outils', 'Open the tools')}</a>
-        <p class="toolbox__stack">{tools.join(' · ')}</p>
-      </aside>
-    </div>
-  </section>
-
-  <Temoignages />
-
-  <!-- Aperçu des tarifs -->
-  <section class="section section--white prix" aria-labelledby="prix-titre">
-    <div class="wrap">
-      <div class="work__head">
-        <h2 id="prix-titre">{T('Nos tarifs', 'Our prices')}</h2>
-        <a class="more" href={L('/tarifs')}>{T('Toutes les prestations →', 'All services →')}</a>
-      </div>
-      <TarifsTable limit={6} />
-      <div class="btn-row prix__cta">
-        <a class="btn btn--primary" href={L('/tarifs')}>{T('Voir les tarifs', 'See pricing')}</a>
       </div>
     </div>
   </section>
@@ -272,70 +248,74 @@ const faqLd = {
 </Base>
 
 <script>
+  // Services : sur ordinateur, un détail toujours ouvert à droite ; sur téléphone, un accordéon
   const root = document.querySelector<HTMLElement>('[data-svc]');
   if (root) {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-    const pans = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
-    const show = (i: number, focus = false) => {
-      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-      pans.forEach((p, k) => { p.hidden = k !== i; });
-      if (focus) tabs[i].focus();
+    const items = [...root.querySelectorAll<HTMLElement>('.svc__i')];
+    const large = matchMedia('(min-width: 1001px)');
+    const regler = (li: HTMLElement, ouvert: boolean) => {
+      li.classList.toggle('is-open', ouvert);
+      li.querySelector('button')!.setAttribute('aria-expanded', String(ouvert));
     };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => {
-        show(i);
-        if (matchMedia('(max-width: 1000px)').matches) pans[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    items.forEach((li) => {
+      const b = li.querySelector('button')!;
+      const ouvrir = () => items.forEach((x) => regler(x, x === li));
+      b.addEventListener('click', () => {
+        if (large.matches) return ouvrir();
+        const avant = b.getBoundingClientRect().top;
+        li.classList.contains('is-open') ? regler(li, false) : ouvrir();
+        // Le service touché reste sous le doigt quand celui du dessus se referme
+        window.scrollBy({ top: b.getBoundingClientRect().top - avant, behavior: 'instant' });
       });
-      t.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) show(i); });
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown') { e.preventDefault(); show((i + 1) % tabs.length, true); }
-        if (e.key === 'ArrowUp') { e.preventDefault(); show((i - 1 + tabs.length) % tabs.length, true); }
-      });
+      b.addEventListener('mouseenter', () => { if (large.matches && matchMedia('(hover: hover)').matches) ouvrir(); });
     });
+    // Téléphone : les cinq services tiennent d'abord en un coup d'œil
+    if (!large.matches) regler(items[0], false);
+    // En repassant sur grand écran, un détail doit être ouvert
+    large.addEventListener('change', () => { if (large.matches && !items.some((x) => x.classList.contains('is-open'))) regler(items[0], true); });
   }
 </script>
 
 <style>
   /* Accueil */
-  .hero { padding: clamp(36px, 6vw, 72px) 0 clamp(48px, 6vw, 80px); position: relative; overflow: hidden; }
-  .hero::before {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 48px 48px; opacity: .45;
-    mask-image: radial-gradient(ellipse 70% 60% at 75% 45%, #000 20%, transparent 75%);
-  }
+  .hero { padding: clamp(28px, 5vw, 64px) 0 clamp(16px, 3vw, 40px); }
   .hero__grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
   .hero__place { font-weight: 600; color: var(--teal-700); margin-bottom: 18px; }
   .hero h1 { max-width: 12ch; }
-  .hero__lead { font-size: 1.18rem; color: var(--muted); max-width: 48ch; margin-bottom: 30px; }
-  .hero__note { margin: 22px 0 0; font-size: .9rem; color: var(--muted); }
+  .hero__lead { font-size: var(--t-titre-s); color: var(--muted); max-width: 48ch; margin-bottom: 30px; }
+  .hero__note { margin: 22px 0 0; font-size: var(--t-petit); color: var(--muted); }
   @keyframes up { from { opacity: 0; transform: translateY(10px); } }
 
   /* Services */
-  .svc__head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-bottom: 48px; }
+  .svc__head { display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px clamp(24px, 5vw, 72px); align-items: baseline; margin-bottom: 40px; }
   .svc__head h2 { margin: 0; max-width: 16ch; }
   .svc__head .lead { margin: 0; }
-  .svc__grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
-  .svc__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
-  .svc__list button {
-    width: 100%; text-align: left; display: grid; grid-template-columns: 120px 1fr; align-items: baseline; gap: 12px;
-    padding: 20px 0; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--muted);
+  .svc__grid { display: grid; grid-template-columns: 1fr 1.1fr; grid-template-rows: repeat(5, auto) 1fr; column-gap: clamp(24px, 5vw, 72px); }
+  .svc__i { display: contents; }
+  .svc__i h3 { grid-column: 1; margin: 0; font-size: inherit; letter-spacing: 0; line-height: 1.6; }
+  .svc__i:first-child h3 { border-top: 1px solid var(--ink); }
+  .svc__i button {
+    width: 100%; text-align: left; display: grid; grid-template-columns: 120px 1fr; align-items: baseline; gap: 12px; position: relative;
+    padding: 20px 0; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--muted); font-family: var(--sans);
     transition: color .2s, box-shadow .2s;
   }
-  .svc__verb { font-size: .9rem; font-weight: 600; color: var(--teal-700); }
-  .svc__name { font-family: var(--display); font-stretch: 110%; font-weight: 700; font-size: clamp(1.3rem, 2.5vw, 1.9rem); letter-spacing: -.02em; line-height: 1.15; }
-  .svc__list button[aria-selected='true'] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--teal); }
-  .svc__list button:hover { color: var(--ink); }
-  .svc__panels { position: sticky; top: 110px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(22px, 3vw, 36px); }
-  .svc__panel { animation: up .4s both; }
-  .svc__lead { font-size: 1.12rem; color: var(--ink); }
+  .svc__verb { font-size: var(--t-petit); font-weight: 600; color: var(--teal-700); }
+  .svc__name { font-family: var(--display); font-stretch: 110%; font-weight: 700; font-size: var(--t-titre-l); letter-spacing: -.02em; line-height: 1.15; }
+  .svc__i button:hover, .is-open button { color: var(--ink); }
+  /* Les cinq détails partagent la même case : la hauteur ne change pas quand on passe de l'un à l'autre */
+  .svc__panel { grid-column: 2; grid-row: 1 / -1; visibility: hidden; background: var(--bg); border-radius: var(--r-l); padding: clamp(22px, 3vw, 36px); }
+  .is-open .svc__panel { visibility: visible; animation: up .4s both; }
+  .svc__lead { font-size: var(--t-titre-s); color: var(--ink); }
   .svc__methods { list-style: none; padding: 0; margin: 0 0 20px; }
-  .svc__methods li { padding: 9px 0 9px 22px; border-bottom: 1px solid #edf1f4; position: relative; font-size: .97rem; }
+  .svc__methods li { padding: 9px 0 9px 22px; border-bottom: 1px solid var(--line); position: relative; font-size: var(--t-corps); }
   .svc__methods li::before { content: ''; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; background: var(--teal); }
-  .svc__aud { font-size: .92rem; color: var(--muted); }
+  .svc__aud { font-size: var(--t-corps); color: var(--muted); }
+
+  .vt { margin-top: clamp(32px, 4vw, 48px); padding-top: 28px; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 20px 40px; }
+  .vt p { margin: 0; max-width: 72ch; }
 
   /* Tableaux de bord */
-  .dashsec__head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-bottom: 36px; }
+  .dashsec__head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: baseline; margin-bottom: 36px; }
   .dashsec__head h2 { margin: 0; }
   .dashsec__head .lead { margin: 0; }
   .dashsec__foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
@@ -348,23 +328,11 @@ const faqLd = {
   .work { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
   .work li { display: grid; grid-template-columns: 160px 1fr 260px 90px; gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); transition: background .2s; }
   .work li:hover { background: var(--surface); }
-  .work__dom { font-weight: 600; color: var(--teal-700); font-size: .92rem; }
-  .work__title { font-family: var(--display); font-stretch: 104%; font-weight: 600; font-size: 1.15rem; color: var(--ink); line-height: 1.3; }
-  .work__title small { display: block; font-family: var(--sans); font-weight: 400; font-size: .86rem; color: var(--muted); margin-top: 3px; }
-  .work__m { font-size: .9rem; color: var(--muted); }
+  .work__dom { font-weight: 600; color: var(--teal-700); font-size: var(--t-petit); }
+  .work__title { font-family: var(--display); font-stretch: 104%; font-weight: 600; font-size: var(--t-titre-s); color: var(--ink); line-height: 1.3; text-wrap: balance; }
+  .work__title small { display: block; font-family: var(--sans); font-weight: 400; font-size: var(--t-petit); color: var(--muted); margin-top: 3px; }
+  .work__m { font-size: var(--t-petit); color: var(--muted); }
   .work__y { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-
-  /* Engagements */
-  .att h2 { max-width: 20ch; }
-  .att__list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
-  .att__list li { border-top: 1px solid var(--ink); padding-top: 20px; }
-  .att__list h3 { font-size: 1.15rem; margin-bottom: 8px; }
-  .att__list p { margin: 0; color: var(--muted); font-size: .97rem; }
-  .att__more { margin: 32px 0 0; }
-
-  /* Aperçu des tarifs */
-  .prix__cta { margin-top: 28px; }
-  :global(.tm) + .prix { padding-top: 0; }
 
   /* Démarche */
   .how { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -372,46 +340,56 @@ const faqLd = {
   .how__steps { list-style: none; padding: 0; margin: 0; }
   .how__steps li { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 28px 0; border-bottom: 1px solid var(--line); }
   .how__steps li:first-child { padding-top: 0; }
-  .how__n { font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--teal); }
+  .how__n { font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: var(--t-h2); line-height: 1; color: var(--teal-700); }
   .how__steps h3 { margin-bottom: 6px; }
   .how__steps p { margin: 0; color: var(--muted); }
-
-  /* ValidThèse */
-  .vt { background: var(--teal-700); color: #e2f5f4; }
-  .vt__in { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 28px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
-  .vt__q { font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.7rem); color: #fff; margin: 0; line-height: 1.2; }
-  .vt__t { margin: 0; }
+  .how__steps .how__g { margin-top: 12px; color: var(--text); }
+  .how__auteur { margin: 32px 0 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 
   /* Lecture */
-  .read { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .read { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
   .posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
   .posts a { display: grid; gap: 4px; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .posts__cat { font-size: .85rem; font-weight: 600; color: var(--teal-700); }
-  .posts__t { font-family: var(--display); font-stretch: 104%; font-weight: 600; font-size: 1.25rem; color: var(--ink); line-height: 1.25; }
+  .posts__cat { font-size: var(--t-petit); font-weight: 600; color: var(--teal-700); }
+  .posts__t { font-family: var(--display); font-stretch: 104%; font-weight: 600; font-size: var(--t-titre-s); color: var(--ink); line-height: 1.25; }
   .posts a:hover .posts__t { color: var(--navy-700); text-decoration: underline; text-decoration-thickness: 1px; }
-  .posts__d { font-size: .85rem; color: var(--muted); }
-  .toolbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 30px; }
+  .posts__d { font-size: var(--t-petit); color: var(--muted); }
+  .toolbox { background: var(--bg); border-radius: var(--r-l); padding: 30px; }
+  .toolbox h2 { font-size: var(--t-titre-m); }
   .toolbox p { color: var(--muted); }
-  .toolbox__eq { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.35rem; color: var(--navy); padding: 16px 0; margin-bottom: 20px; border-block: 1px dashed var(--line); text-align: center; }
-  .toolbox__stack { margin: 22px 0 0; font-size: .82rem; }
+  .toolbox__eq { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: var(--t-titre-m); color: var(--navy); padding: 16px 0; margin-bottom: 20px; border-block: 1px dashed var(--line); text-align: center; }
+  .toolbox__stack { margin: 22px 0 0; font-size: var(--t-note); }
 
   .faq-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
 
   @media (max-width: 1000px) {
-    .att__list { grid-template-columns: 1fr 1fr; }
-    .hero__grid, .svc__grid, .how, .read, .faq-grid { grid-template-columns: 1fr; }
+    .hero__grid, .how, .read, .faq-grid { grid-template-columns: minmax(0, 1fr); }
     .svc__head, .dashsec__head { grid-template-columns: 1fr; gap: 12px; }
-    .svc__panels, .how__intro { position: static; }
-    .work li { grid-template-columns: 1fr 70px; gap: 4px 16px; }
+    .svc__head { margin-bottom: 28px; }
+    .how__intro { position: static; }
+    .work li { grid-template-columns: 1fr 70px; gap: 4px 16px; padding: 16px 0; }
     .work__dom { grid-column: 1 / -1; }
     .work__m { grid-column: 1; }
     .work__y { grid-row: 2; grid-column: 2; }
-    .vt__in { grid-template-columns: 1fr; gap: 12px; }
-    .vt__in .btn { justify-self: start; }
+
+    .svc__grid, .svc__i { display: block; }
+    .svc__i button { padding: 16px 40px 16px 0; color: var(--ink); }
+    .svc__i:nth-child(5) button, .svc__i:nth-child(5) .svc__panel { border-bottom: 0; }
+    .svc__i button::after { content: ''; position: absolute; right: 8px; top: 50%; width: 11px; height: 11px; border-right: 2px solid var(--teal-700); border-bottom: 2px solid var(--teal-700); transform: translateY(-75%) rotate(45deg); transition: transform .25s var(--sortie); }
+    .is-open button::after { transform: translateY(-25%) rotate(-135deg); }
+    .svc__panel { display: none; background: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 20px 0 28px; }
+    .is-open .svc__panel { display: block; }
+  }
+  @media (max-width: 720px) {
+    /* Trois études suffisent ici : « Toutes les réalisations » mène aux autres */
+    .work li:nth-child(n + 4) { display: none; }
+    .vt { flex-direction: column; align-items: flex-start; }
+    .how__steps li { grid-template-columns: 36px 1fr; gap: 12px; padding: 22px 0; }
+    .hero__lead { margin-bottom: 24px; }
+    .toolbox { padding: 24px 20px; }
   }
   @media (max-width: 560px) {
-    .att__list { grid-template-columns: 1fr; }
-    .svc__list button { grid-template-columns: 1fr; gap: 2px; }
+    .svc__i button { grid-template-columns: 1fr; gap: 0; }
     .btn-row .btn { flex: 1 1 100%; }
   }
 </style>

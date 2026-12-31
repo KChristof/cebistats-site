@@ -181,7 +181,7 @@ function saisir(s, maj) {
 function tableau(t) {
   const table = el('table', {}, el('thead', {}, el('tr', {}, ...t.entetes.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...t.lignes.map((l, i) => el('tr', { class: t.forts?.[i] ? 'fort' : null }, ...l.map((c, j) => el(j ? 'td' : 'th', j ? {} : { scope: 'row' }, c))))));
   const b = el('button', { type: 'button', class: 'lien', onclick: () => copier(b, [t.entetes, ...t.lignes].map((l) => l.join('\t')).join('\n'), table.outerHTML) }, 'Copier');
-  return el('section', { class: 'bloc' }, el('div', { class: 'bloc__tete' }, el('h3', {}, t.titre), b), el('div', { class: 'defile', tabindex: '0', role: 'region', 'aria-label': t.titre }, table));
+  return el('section', { class: 'bloc' }, el('div', { class: 'bloc__tete' }, el('h2', {}, t.titre), b), el('div', { class: 'defile', tabindex: '0', role: 'region', 'aria-label': t.titre }, table));
 }
 
 export function monter(racine) {
@@ -215,7 +215,7 @@ export function monter(racine) {
     const ouvert = sortie.querySelector('details')?.open;
     const n = [
       el('div', { class: 'vedette' }, el('p', { class: 'vedette__l' }, r.vedette.label), el('p', { class: 'vedette__v' }, r.vedette.valeur), r.p == null || !Number.isFinite(r.p) ? null : el('p', { class: 'vedette__s' }, r.p < 0.05 ? (slug === 'shapiro-wilk' ? 'La distribution s’écarte de la loi normale' : 'Significatif au seuil de 5 %') : slug === 'shapiro-wilk' ? 'Compatible avec une loi normale' : 'Non significatif au seuil de 5 %')),
-      el('section', { class: 'bloc phrase' }, el('h3', {}, 'Phrase pour vos résultats'), el('p', {}, r.phrase), bPhrase),
+      el('section', { class: 'bloc phrase' }, el('h2', {}, 'Phrase pour vos résultats'), el('p', {}, r.phrase), bPhrase),
     ];
     if (ecartes) n.push(el('p', { class: 'alerte' }, `${ecartes} donnée${ecartes > 1 ? 's manquantes ou lignes incomplètes écartées' : ' manquante ou ligne incomplète écartée'} du calcul.`));
     (r.alertes ?? []).forEach((a) => n.push(el('p', { class: 'alerte' }, a.t, a.lien && a.lien !== slug ? ' ' : null, a.lien && a.lien !== slug ? el('a', { href: `/outils/${a.lien}` }, 'Ouvrir l’outil') : null)));

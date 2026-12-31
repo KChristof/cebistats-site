@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import FicheCollecte from '../components/FicheCollecte.astro';
 import { tools } from '../data/site.js';
 import { donnees } from '../data/donnees.js';
 import { langueDe, traducteur, lienPour } from '../lib/langue.js';
@@ -38,26 +39,27 @@ const skills = T([
   title={T('Le cabinet : biostatistique et informatique au service de la santé', 'About: biostatistics and IT for health')}
   description={T('CEBI Stats est né d’un constat : trop de thèses et d’articles sont retardés faute d’une analyse statistique fiable. Notre approche, nos compétences et nos engagements.', 'CEBI Stats grew out of an observation: too many theses and articles are delayed for lack of a reliable statistical analysis. Our approach, our skills and our commitments.')}
 >
-  <PageHead kicker={T('Le cabinet', 'About')} title={T('Le cabinet CEBI Stats', 'About CEBI Stats')} />
+  <PageHead title={T('Le cabinet CEBI Stats', 'About CEBI Stats')}>
+    {T('Beaucoup de thèses prennent du retard au moment de l’analyse statistique. CEBI Stats aide leurs auteurs à franchir cette étape.', 'Many theses fall behind at the statistical analysis stage. CEBI Stats helps their authors get through this step.')}
+    <FicheCollecte slot="visuel" />
+  </PageHead>
 
   <section class="wrap story">
     {en ? (
     <div class="prose">
-      <p class="story__lead">Many theses fall behind at the statistical analysis stage. CEBI Stats helps their authors get through this step.</p>
       <p>Analyses are carried out by a statistical engineer.</p>
       <p>The consultancy works in biostatistics, epidemiology, data management and software development. This combination lets us cover the whole chain: designing the data collection form, checking data quality, statistical analysis, then presenting the results as a report or a dashboard.</p>
       <p>We also offer training and install your software. And when your organisation or project needs an online presence, we design your website, from specifications to hosting.</p>
     </div>
     ) : (
     <div class="prose">
-      <p class="story__lead">Beaucoup de thèses prennent du retard au moment de l’analyse statistique. CEBI Stats aide leurs auteurs à franchir cette étape.</p>
       <p>Les analyses sont réalisées par un ingénieur statisticien.</p>
       <p>Le cabinet travaille en biostatistique, en épidémiologie, en gestion de données et en développement informatique. Cette combinaison nous permet de couvrir toute la chaîne : la conception du formulaire de collecte, le contrôle de la qualité des données, l’analyse statistique, puis la restitution sous forme de rapport ou de tableau de bord.</p>
       <p>Nous proposons aussi des formations et l’installation de vos logiciels. Et lorsque votre structure ou votre projet a besoin d’une présence en ligne, nous concevons votre site internet, du cahier des charges à l’hébergement.</p>
     </div>
     )}
     <aside class="skills">
-      {skills.map(([t, p]) => (<div><h3>{t}</h3><p>{p}</p></div>))}
+      {skills.map(([t, p]) => (<div><h2>{t}</h2><p>{p}</p></div>))}
     </aside>
   </section>
 
@@ -86,18 +88,17 @@ const skills = T([
 
 <style>
   .story { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
-  .story__lead { font-family: var(--display); font-stretch: 104%; font-weight: 600; font-size: 1.5rem; line-height: 1.35; color: var(--ink); }
   .skills { border-top: 1px solid var(--ink); }
   .skills > div { padding: 20px 0; border-bottom: 1px solid var(--line); }
-  .skills h3 { font-size: 1.1rem; margin-bottom: 4px; }
-  .skills p { margin: 0; color: var(--muted); font-size: .96rem; }
+  .skills h2 { letter-spacing: -.015em; font-size: var(--t-titre-s); margin-bottom: 4px; }
+  .skills p { margin: 0; color: var(--muted); font-size: var(--t-corps); }
   .h { margin-bottom: 36px; }
   .vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
   .vals > div { border-top: 3px solid var(--teal); padding-top: 18px; }
-  .vals p { color: var(--muted); margin: 0; font-size: .96rem; }
-  .stack h2 { font-size: 1.5rem; }
+  .vals p { color: var(--muted); margin: 0; font-size: var(--t-corps); }
+  .stack h2 { font-size: var(--t-titre-m); }
   .stack ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 32px; }
-  .stack li { font-weight: 600; padding: 10px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .stack li { font-weight: 600; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); }
   @media (max-width: 900px) { .story { grid-template-columns: 1fr; } .vals { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .vals { grid-template-columns: 1fr; } }
 </style>

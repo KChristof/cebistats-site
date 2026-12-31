@@ -5,9 +5,9 @@ const T = traducteur(lang);
 const { project } = Astro.props;
 const meta = [project.place, project.year].filter(Boolean).join(' · ');
 ---
-<article class="pc" data-domain={project.domain}>
+<article class="pc" id={project.id}>
   <p class="pc__domain">{project.domain}</p>
-  <h3>{project.title}</h3>
+  <h2>{project.title}</h2>
   <p class="pc__sum">{project.summary}</p>
   {meta && <p class="pc__meta">{meta}</p>}
   <ul class="tags">{project.methods.map((m: string) => <li>{m}</li>)}</ul>
@@ -17,9 +17,12 @@ const meta = [project.place, project.year].filter(Boolean).join(' · ');
 <style>
   .pc { background: var(--surface); border-top: 3px solid var(--navy); padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s; }
   .pc:hover { border-top-color: var(--teal); transform: translateY(-5px); box-shadow: 0 22px 40px -26px rgba(6, 34, 61, .45); }
-  .pc__domain { margin: 0; font-size: .88rem; font-weight: 600; color: var(--teal-700); }
-  .pc h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-  .pc__sum { margin: 0; color: var(--muted); font-size: .95rem; flex: 1; }
-  .pc__meta { margin: 0; font-size: .86rem; color: var(--ink); font-weight: 500; }
-  .pc__repo { font-size: .9rem; font-weight: 600; }
+  /* Étude visée depuis le menu « Réalisations » */
+  .pc:target { border-top-color: var(--teal); background: var(--teal-50); }
+  .pc:target :global(.tags li) { background: var(--surface); }
+  .pc__domain { margin: 0; font-size: var(--t-petit); font-weight: 600; color: var(--teal-700); }
+  .pc h2 { letter-spacing: -.015em; margin: 0; font-size: var(--t-titre-s); line-height: 1.3; }
+  .pc__sum { margin: 0; color: var(--muted); font-size: var(--t-corps); flex: 1; }
+  .pc__meta { margin: 0; font-size: var(--t-petit); color: var(--ink); font-weight: 500; }
+  .pc__repo { font-size: var(--t-petit); font-weight: 600; }
 </style>
